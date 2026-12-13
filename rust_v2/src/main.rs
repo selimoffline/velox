@@ -2,6 +2,7 @@
 #![recursion_limit = "256"]
 
 mod config;
+mod http_client;
 mod parsers;
 mod player;
 mod security;
@@ -19,10 +20,7 @@ use serde::Deserialize;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::fs;
-use std::io::Write;
-use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
 use std::rc::Rc;
 use std::sync::{Mutex, OnceLock};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -2254,47 +2252,27 @@ fn handle_ui_cmd(state_rc: &Rc<RefCell<AppState>>, cmd: UiCmd) {
                     body_map.insert("source_lang".to_string(), serde_json::Value::String(source_lang));
                 }
                 let body_bytes = serde_json::to_vec(&serde_json::Value::Object(body_map)).unwrap_or_default();
-                let auth_header = format!("Authorization: DeepL-Auth-Key {api_key}");
-                let res = Command::new("curl.exe")
-                    .creation_flags(0x08000000)
-                    .args(["-sS", "-m", "20", "-w", "\n%{http_code}", "-X", "POST", endpoint, "-H", "Content-Type: application/json", "-H", &auth_header, "--data-binary", "@-"])
-                    .stdin(Stdio::piped())
-                    .stdout(Stdio::piped())
-                    .stderr(Stdio::piped())
-                    .spawn();
-                let payload = match res {
-                    Ok(mut child) => {
-                        if let Some(mut stdin) = child.stdin.take() {
-                            let _ = stdin.write_all(&body_bytes);
-                        }
-                        match child.wait_with_output() {
-                            Ok(out) => {
-                                let raw = String::from_utf8_lossy(&out.stdout).to_string();
-                                let (json_part, code_part) = match raw.rfind('\n') {
-                                    Some(idx) => (&raw[..idx], raw[idx + 1..].trim()),
-                                    None => ("", raw.trim()),
-                                };
-                                if code_part == "200" {
-                                    if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(json_part) {
-                                        let tr_text = parsed.get("translations").and_then(|a| a.get(0)).and_then(|o| o.get("text")).and_then(|s| s.as_str()).unwrap_or("");
-                                        let detected = parsed.get("translations").and_then(|a| a.get(0)).and_then(|o| o.get("detected_source_language")).and_then(|s| s.as_str()).unwrap_or("");
-                                        serde_json::json!({"ok":true,"req_id":req_id,"text":tr_text,"detected":detected})
-                                    } else {
-                                        serde_json::json!({"ok":false,"req_id":req_id,"error":"DeepL yanıtı ayrıştırılamadı."})
-                                    }
-                                } else if code_part == "403" {
-                                    serde_json::json!({"ok":false,"req_id":req_id,"error":"Geçersiz DeepL API anahtarı (HTTP 403)."})
-                                } else if code_part == "456" {
-                                    serde_json::json!({"ok":false,"req_id":req_id,"error":"Aylık DeepL karakter kotası doldu (HTTP 456)."})
-                                } else {
-                                    let err_msg = String::from_utf8_lossy(&out.stderr).trim().to_string();
-                                    serde_json::json!({"ok":false,"req_id":req_id,"error":format!("DeepL hatası (HTTP {code_part}) {err_msg}")})
-                                }
+                let headers = format!("Content-Type: application/json\r\nAuthorization: DeepL-Auth-Key {api_key}\r\n");
+                let payload = match http_client::http_request("POST", endpoint, &headers, Some(&body_bytes), 20_000) {
+                    Ok((status, out)) => {
+                        let json_part = String::from_utf8_lossy(&out).to_string();
+                        if status == 200 {
+                            if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(&json_part) {
+                                let tr_text = parsed.get("translations").and_then(|a| a.get(0)).and_then(|o| o.get("text")).and_then(|s| s.as_str()).unwrap_or("");
+                                let detected = parsed.get("translations").and_then(|a| a.get(0)).and_then(|o| o.get("detected_source_language")).and_then(|s| s.as_str()).unwrap_or("");
+                                serde_json::json!({"ok":true,"req_id":req_id,"text":tr_text,"detected":detected})
+                            } else {
+                                serde_json::json!({"ok":false,"req_id":req_id,"error":"DeepL yanıtı ayrıştırılamadı."})
                             }
-                            Err(e) => serde_json::json!({"ok":false,"req_id":req_id,"error":format!("Bağlantı hatası: {e}")}),
+                        } else if status == 403 {
+                            serde_json::json!({"ok":false,"req_id":req_id,"error":"Geçersiz DeepL API anahtarı (HTTP 403)."})
+                        } else if status == 456 {
+                            serde_json::json!({"ok":false,"req_id":req_id,"error":"Aylık DeepL karakter kotası doldu (HTTP 456)."})
+                        } else {
+                            serde_json::json!({"ok":false,"req_id":req_id,"error":format!("DeepL hatası (HTTP {status})")})
                         }
                     }
-                    Err(e) => serde_json::json!({"ok":false,"req_id":req_id,"error":format!("curl.exe başlatılamadı: {e}")}),
+                    Err(e) => serde_json::json!({"ok":false,"req_id":req_id,"error":format!("Bağlantı hatası: {e}")}),
                 };
                 push_deepl_js(hwnd_raw, format!("window.onVeloxDeepLResult && window.onVeloxDeepLResult({payload});"));
             });
@@ -2313,20 +2291,12 @@ fn handle_ui_cmd(state_rc: &Rc<RefCell<AppState>>, cmd: UiCmd) {
                 } else {
                     "https://api.deepl.com/v2/usage"
                 };
-                let auth_header = format!("Authorization: DeepL-Auth-Key {api_key}");
-                let out = Command::new("curl.exe")
-                    .creation_flags(0x08000000)
-                    .args(["-sS", "-m", "15", "-w", "\n%{http_code}", endpoint, "-H", &auth_header])
-                    .output();
-                let payload = match out {
-                    Ok(o) => {
-                        let raw = String::from_utf8_lossy(&o.stdout).to_string();
-                        let (json_part, code_part) = match raw.rfind('\n') {
-                            Some(idx) => (&raw[..idx], raw[idx + 1..].trim()),
-                            None => ("", raw.trim()),
-                        };
-                        if code_part == "200" {
-                            if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(json_part) {
+                let headers = format!("Authorization: DeepL-Auth-Key {api_key}\r\n");
+                let payload = match http_client::http_request("GET", endpoint, &headers, None, 15_000) {
+                    Ok((status, out)) => {
+                        let json_part = String::from_utf8_lossy(&out).to_string();
+                        if status == 200 {
+                            if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(&json_part) {
                                 let cnt = parsed.get("character_count").and_then(|x| x.as_u64()).unwrap_or(0);
                                 let lim = parsed.get("character_limit").and_then(|x| x.as_u64()).unwrap_or(500000);
                                 serde_json::json!({"ok":true,"character_count":cnt,"character_limit":lim})
@@ -2334,7 +2304,7 @@ fn handle_ui_cmd(state_rc: &Rc<RefCell<AppState>>, cmd: UiCmd) {
                                 serde_json::json!({"ok":false,"error":"Kota yanıtı okunamadı."})
                             }
                         } else {
-                            serde_json::json!({"ok":false,"error":format!("Kota kontrolü başarısız (HTTP {code_part}).")})
+                            serde_json::json!({"ok":false,"error":format!("Kota kontrolü başarısız (HTTP {status}).")})
                         }
                     }
                     Err(e) => serde_json::json!({"ok":false,"error":format!("Bağlantı hatası: {e}")}),
@@ -2347,13 +2317,9 @@ fn handle_ui_cmd(state_rc: &Rc<RefCell<AppState>>, cmd: UiCmd) {
             let hwnd_raw = state_rc.borrow().hwnd.0 as usize;
             std::thread::spawn(move || {
                 let endpoint = format!("http://127.0.0.1:{port}/status");
-                let out = Command::new("curl.exe")
-                    .creation_flags(0x08000000)
-                    .args(["-sS", "-m", "5", &endpoint])
-                    .output();
-                let payload = match out {
-                    Ok(o) if o.status.success() => {
-                        let raw = String::from_utf8_lossy(&o.stdout).to_string();
+                let payload = match http_client::http_request("GET", &endpoint, "", None, 5_000) {
+                    Ok((200, out)) => {
+                        let raw = String::from_utf8_lossy(&out).to_string();
                         if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(&raw) {
                             let tpl = parsed.get("data").and_then(|d| d.get("template"));
                             let status = tpl.and_then(|t| t.get("status")).and_then(|s| s.as_str()).unwrap_or("unknown");
@@ -2373,15 +2339,14 @@ fn handle_ui_cmd(state_rc: &Rc<RefCell<AppState>>, cmd: UiCmd) {
             let q: String = cmd.value.trim().chars().filter(|c| !c.is_control()).take(120).collect();
             let hwnd_raw = state_rc.borrow().hwnd.0 as usize;
             std::thread::spawn(move || {
-                let endpoint = format!("http://127.0.0.1:{port}/list/object/items");
-                let mut cmd_exec = Command::new("curl.exe");
-                cmd_exec.creation_flags(0x08000000).args(["-sS", "-m", "6", "--get", &endpoint]);
-                if !q.is_empty() {
-                    cmd_exec.args(["--data-urlencode", &format!("search={q}")]);
-                }
-                let payload = match cmd_exec.output() {
-                    Ok(o) if o.status.success() => {
-                        let raw = String::from_utf8_lossy(&o.stdout).to_string();
+                let endpoint = if q.is_empty() {
+                    format!("http://127.0.0.1:{port}/list/object/items")
+                } else {
+                    format!("http://127.0.0.1:{port}/list/object/items?search={}", url_encode_query(&q))
+                };
+                let payload = match http_client::http_request("GET", &endpoint, "", None, 6_000) {
+                    Ok((200, out)) => {
+                        let raw = String::from_utf8_lossy(&out).to_string();
                         if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(&raw) {
                             let mut items = Vec::new();
                             if let Some(arr) = parsed.get("data").and_then(|d| d.get("data")).and_then(|a| a.as_array()) {

@@ -1,5 +1,8 @@
 #![windows_subsystem = "windows"]
 
+#[path = "../../rust_v2/src/http_client.rs"]
+mod http_client;
+
 use std::fs;
 use std::io::Write;
 use std::net::{SocketAddr, TcpStream};
@@ -12,6 +15,7 @@ const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 const VELOX_CDN_URL: &str = "https://velox-9ml.pages.dev/downloads/Velox.exe";
 const VELOX_GH_URL: &str = "https://github.com/selimoffline/velox/releases/latest/download/Velox.exe";
+const APK_GH_URL: &str = "https://github.com/selimoffline/velox/releases/latest/download/VeloxDrop.apk";
 
 const GIGA_SERVER_JS: &[u8] = include_bytes!("../../suite/gigaload/server.js");
 const GIGA_ICO: &[u8] = include_bytes!("../../suite/gigaload/gigaload.ico");
@@ -32,7 +36,6 @@ const DROP_SERVER_JS: &[u8] = include_bytes!("../../suite/veloxdrop/server.js");
 const DROP_ICO: &[u8] = include_bytes!("../../suite/veloxdrop/veloxdrop.ico");
 const DROP_PUB_HTML: &[u8] = include_bytes!("../../suite/veloxdrop/public/index.html");
 const DROP_PUB_LOGO: &[u8] = include_bytes!("../../suite/veloxdrop/public/veloxdrop-logo.png");
-const DROP_PUB_APK: &[u8] = include_bytes!("../../suite/veloxdrop/public/VeloxDrop.apk");
 
 fn write_asset(path: &Path, bytes: &[u8]) {
     if let Some(parent) = path.parent() {
@@ -41,6 +44,18 @@ fn write_asset(path: &Path, bytes: &[u8]) {
     if let Ok(mut f) = fs::File::create(path) {
         let _ = f.write_all(bytes);
     }
+}
+
+fn download_via_winhttp(url: &str, tmp: &Path, target: &Path, min_bytes: u64) -> bool {
+    if let Ok((200, bytes)) = http_client::http_request("GET", url, "", None, 30_000) {
+        if (bytes.len() as u64) > min_bytes && fs::write(tmp, &bytes).is_ok() {
+            if fs::rename(tmp, target).is_ok() {
+                return true;
+            }
+        }
+    }
+    let _ = fs::remove_file(tmp);
+    false
 }
 
 fn ensure_velox_binary(exe_dir: &Path, suite_dir: &Path, target: &Path) -> bool {
@@ -56,21 +71,29 @@ fn ensure_velox_binary(exe_dir: &Path, suite_dir: &Path, target: &Path) -> bool 
     }
     for url in [VELOX_CDN_URL, VELOX_GH_URL] {
         let tmp = suite_dir.join("Velox.exe.tmp");
-        let status = Command::new("curl.exe")
-            .args(["-fsSL", "--retry", "2", "-o"])
-            .arg(&tmp)
-            .arg(url)
-            .creation_flags(CREATE_NO_WINDOW)
-            .status();
-        if matches!(status, Ok(s) if s.success())
-            && fs::metadata(&tmp).map(|m| m.len() > 100_000).unwrap_or(false)
-            && fs::rename(&tmp, target).is_ok()
-        {
+        if download_via_winhttp(url, &tmp, target, 100_000) {
             return true;
         }
-        let _ = fs::remove_file(&tmp);
     }
     false
+}
+
+fn ensure_veloxdrop_apk(exe_dir: &Path, drop_pub: &Path) {
+    let target = drop_pub.join("VeloxDrop.apk");
+    if target.is_file() && fs::metadata(&target).map(|m| m.len() > 10_000).unwrap_or(false) {
+        return;
+    }
+    let candidates = [
+        exe_dir.join("VeloxDrop.apk"),
+        exe_dir.join("suite").join("veloxdrop").join("public").join("VeloxDrop.apk"),
+    ];
+    for src in candidates {
+        if src.is_file() && fs::copy(&src, &target).is_ok() {
+            return;
+        }
+    }
+    let tmp = drop_pub.join("VeloxDrop.apk.tmp");
+    let _ = download_via_winhttp(APK_GH_URL, &tmp, &target, 10_000);
 }
 
 fn is_port_listening(port: u16) -> bool {
@@ -112,7 +135,7 @@ fn main() {
     write_asset(&drop_dir.join("veloxdrop.ico"), DROP_ICO);
     write_asset(&drop_pub.join("index.html"), DROP_PUB_HTML);
     write_asset(&drop_pub.join("veloxdrop-logo.png"), DROP_PUB_LOGO);
-    write_asset(&drop_pub.join("VeloxDrop.apk"), DROP_PUB_APK);
+    ensure_veloxdrop_apk(&exe_dir, &drop_pub);
 
     if !is_port_listening(47890) {
         let _ = Command::new("node")
@@ -146,6 +169,6 @@ mod tests {
         assert!(!GIGA_SERVER_JS.is_empty());
         assert!(!DROP_SERVER_JS.is_empty());
         assert!(!EXT_MANIFEST.is_empty());
-        assert!(!DROP_PUB_APK.is_empty());
+        assert!(!DROP_PUB_HTML.is_empty());
     }
 }

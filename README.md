@@ -36,7 +36,7 @@ Velox **never** attempts to decrypt or crack third-party browser password/cookie
 
 ## Reproducible Builds & SHA-256 Verification
 Official releases are built cleanly from open-source code via [`.github/workflows/release.yml`](.github/workflows/release.yml) with `cargo test` and `cargo clippy` checks:
-- **`Velox.exe` (`2,381,547` bytes / `2.27 MB`) SHA-256:** `8EE93A583E834AF1C7AD54C914C0E1593DC9AB5CB7D32CA72B74CB93F3683A41` ([VirusTotal Report](https://www.virustotal.com/gui/file/8ee93a583e834af1c7ad54c914c0e1593dc9ab5cb7d32ca72b74cb93f3683a41))
+- **`Velox.exe` (`2,382,059` bytes / `2.27 MB`) SHA-256:** `D732F7E93CBEA602024E283970C6942593A1111FF0A9E3DAF30896EA1FE2B032` ([VirusTotal Report](https://www.virustotal.com/gui/file/d732f7e93cbea602024e283970c6942593a1111ff0a9e3daf30896ea1fe2b032))
 - **`Velox-Suite.exe` (`1,068,649` bytes / `1.02 MB`) SHA-256:** `6D1A42A6738AD06F3EFF21E4A1FE0A13DCA03033BB8812CB79BA6499F16BC459`
 - **Verify in PowerShell:**
   ```powershell

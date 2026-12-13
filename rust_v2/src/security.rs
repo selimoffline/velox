@@ -183,6 +183,7 @@ pub fn url_encode_query(raw: &str) -> String {
     out
 }
 
+#[allow(dead_code)]
 pub fn encode_base64(input: &[u8]) -> String {
     const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out = String::with_capacity(((input.len() + 2) / 3) * 4);

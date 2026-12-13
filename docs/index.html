@@ -7,7 +7,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://api.github.com; base-uri 'self'; form-action 'none'">
   <title>Velox — Saf Rust + WebView2 Masaüstü Tarayıcı ve Yerel AI</title>
   <link rel="icon" type="image/png" href="media/velox-logo.png">
-  <meta name="description" content="Velox Tarayıcı, GigaLoad Pro, Velox Drop Wi-Fi/Android APK ve açık kaynak eklentiler. Saf Rust + WebView2 ile ~1.93 MB boyutunda, %100 yerel çalışır; sıfır takip, sıfır telemetri, 6698 KVKK uyumlu, Apache-2.0.">
+  <meta name="description" content="Velox Tarayıcı, GigaLoad Pro, Velox Drop Wi-Fi/Android APK, DeepL Çeviri ve Bitwarden Kasa entegrasyonu. Saf Rust + WebView2 ile ~2.04 MB boyutunda, %100 yerel çalışır; sıfır takip, sıfır telemetri, 6698 KVKK uyumlu, Apache-2.0.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -2892,22 +2892,22 @@
         </div>
         <div class="hero-badge lin-stage-1">
           <span class="hero-dot" aria-hidden="true"></span>
-          <span class="mono" id="hero-telemetry-pill">v2.6 · Windows · 1.93 MB Tek Exe · Sıfır Telemetri</span>
+          <span class="mono" id="hero-telemetry-pill">v2.0.0 · Windows · 2.04 MB Tek Exe · Sıfır Telemetri</span>
         </div>
         <h1 class="lin-stage-1b">
           Yapay zekâ destekli tarayıcı.<br>
           <span class="accent">Dört araç, sıfır şişkinlik.</span>
         </h1>
         <p class="hero-sub lin-stage-2">
-          Saf Rust masaüstü tarayıcı, 16 parçalı GigaLoad Pro indirme motoru, Velox Drop Wi-Fi/Android köprüsü ve Web Eklentisi — sekmeni terk etmeden düşünen yerel hız.
+          Saf Rust masaüstü tarayıcı, 16 parçalı GigaLoad Pro, Velox Drop Wi-Fi/Android APK, DeepL Çeviri, Bitwarden Kasa ve Yayıncı Kalkanı — sekmeni terk etmeden düşünen yerel hız.
         </p>
 
         <div class="hero-ctas lin-stage-2">
           <a class="btn-pill btn-primary" href="https://github.com/selimoffline/velox/releases/latest/download/Velox.exe" target="_blank" rel="noopener noreferrer">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>Velox.exe İndir (1.93 MB)</span>
+            <span>Velox.exe İndir (2.04 MB)</span>
           </a>
-          <a class="btn-pill btn-ghost" href="https://github.com/selimoffline/velox/releases/latest/download/Velox-Suite.exe" target="_blank" rel="noopener noreferrer">Suite Paketi (4'ü 1 Arada · 2.93 MB)</a>
+          <a class="btn-pill btn-ghost" href="https://github.com/selimoffline/velox/releases/latest/download/Velox-Suite.exe" target="_blank" rel="noopener noreferrer">Suite Paketi (4'ü 1 Arada · 3.04 MB)</a>
           <button type="button" class="btn-pill btn-ghost" id="continue-site-btn" onclick="unlockSiteAndScroll('#paket')">Keşfet &darr;</button>
         </div>
         <div class="hero-meta lin-stage-2">
@@ -2927,20 +2927,26 @@
                 <span class="mono" style="color:var(--emerald);">WebView2 Aktif</span>
               </div>
               <div class="zen-viewport">
-                <video id="zen-silent-video" autoplay muted loop playsinline poster="media/velox-real-ui.png" aria-label="Velox gerçek masaüstü arayüzü"></video>
-                <img src="media/velox-real-ui.png" alt="Velox gerçek masaüstü tarayıcı arayüzü" class="lin-stage-4" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1;">
+                <video id="zen-silent-video" autoplay muted loop playsinline poster="media/v2/velox-v2-showcase.png" aria-label="Velox v2.0 gerçek masaüstü arayüzü"></video>
+                <img id="hero-real-screen-img" src="media/v2/velox-v2-showcase.png" alt="Velox v2.0 gerçek masaüstü tarayıcı arayüzü" class="lin-stage-4" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1;">
                 <div class="zen-floating-ai lin-stage-5">
                   <div class="chip">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L15 8.5L22 9.3L17 14L18.2 21L12 17.5L5.8 21L7 14L2 9.3L9 8.5L12 2Z"/></svg>
-                    <span class="mono">Gerçek Velox Arayüzü</span>
+                    <span class="mono" id="hero-screen-chip">Velox v2.0 · 8'li Özellik Vitrini</span>
                   </div>
-                  <p>Doğrudan çalışan <code>rust_v2/src/ui.html</code> masaüstü ekranımız: GigaLoad köprüsü, canlı tema seçici ve Obsidian kokpit.</p>
+                  <p id="hero-screen-desc">İlk açılışta 8 interaktif kartla tüm özellikleri keşfet: Saf Rust, 4'lü Suite, Yayıncı Kalkanı, DeepL Çeviri ve Bitwarden Kasa.</p>
                 </div>
               </div>
             </div>
-            <div class="zen-stage-controls">
-              <span>Canlı tarayıcı önizlemesi hazır. Hız videosunu doğrudan çerçevede oynatabilirsin.</span>
-              <button type="button" class="btn-pill btn-ghost" style="height:34px; font-size:12px;" id="zen-preview-toggle" onclick="toggleZenSampleVideo()">
+            <div class="zen-stage-controls" style="flex-wrap:wrap; gap:8px;">
+              <div style="display:flex; flex-wrap:wrap; gap:6px;" role="group" aria-label="Gerçek Velox v2.0 Ekranları">
+                <button type="button" class="btn-pill btn-primary hero-scr-btn" style="height:32px; font-size:12px; padding:0 12px;" onclick="switchHeroScreen(0, this)">8'li Vitrin</button>
+                <button type="button" class="btn-pill btn-ghost hero-scr-btn" style="height:32px; font-size:12px; padding:0 12px;" onclick="switchHeroScreen(1, this)">Tema Stüdyosu</button>
+                <button type="button" class="btn-pill btn-ghost hero-scr-btn" style="height:32px; font-size:12px; padding:0 12px;" onclick="switchHeroScreen(2, this)">M3 Ayarlar</button>
+                <button type="button" class="btn-pill btn-ghost hero-scr-btn" style="height:32px; font-size:12px; padding:0 12px;" onclick="switchHeroScreen(3, this)">DeepL Çeviri</button>
+                <button type="button" class="btn-pill btn-ghost hero-scr-btn" style="height:32px; font-size:12px; padding:0 12px;" onclick="switchHeroScreen(4, this)">Bitwarden Kasa</button>
+              </div>
+              <button type="button" class="btn-pill btn-ghost" style="height:32px; font-size:12px;" id="zen-preview-toggle" onclick="toggleZenSampleVideo()">
                 Hız Videosunu Çerçevede Oynat
               </button>
             </div>
@@ -2976,7 +2982,7 @@
                   <div class="g-flip-logo"><img src="media/velox-logo.png" alt="Velox Tarayıcı Logosu"></div>
                   <div>
                     <h3>Velox Tarayıcı</h3>
-                    <span class="mono" style="font-size:12px; color:var(--crimson);">1.93 MB · Kurulumsuz Tarayıcı</span>
+                    <span class="mono" style="font-size:12px; color:var(--crimson);">2.04 MB · Kurulumsuz Tarayıcı</span>
                   </div>
                 </div>
                 <p class="g-flip-sub" style="margin-top:16px;">Bilgisayarı yormayan, tek tıkla açılan süper hafif tarayıcı; oyun ve yayın sırasında RAM tüketimini yarıdan fazla düşürür.</p>
@@ -2986,7 +2992,7 @@
                     <div class="g-detail-graph-title"><span>DOSYA BOYUTU &amp; BELLEK</span><span style="color:var(--emerald);">-%64 RAM</span></div>
                     <div class="g-mini-bars">
                       <div class="g-mini-group">
-                        <div class="g-mini-label"><span>Velox.exe</span><span style="color:#86EFAC;">1.93 MB · 0.3 sn açılış</span></div>
+                        <div class="g-mini-label"><span>Velox.exe</span><span style="color:#86EFAC;">2.04 MB · 0.3 sn açılış</span></div>
                         <div class="g-mini-track"><div class="g-mini-fill" style="width:8%; background:#30D158;"></div></div>
                       </div>
                       <div class="g-mini-group">
@@ -3147,14 +3153,14 @@
             <div class="g-diff-grid">
               <div class="g-diff-metric">
                 <div>
-                  <h4>1. Kurulumsuz Cep Boyutu (~1.93 MB)</h4>
+                  <h4>1. Kurulumsuz Cep Boyutu (~2.04 MB)</h4>
                   <p>İkinci bir tarayıcı motoru kopyalamaz; Windows'un yerleşik motorunu kullanır, USB'den bile 0.3 saniyede açılır.</p>
                 </div>
                 <div class="g-diff-bars" aria-label="Disk boyutu karşılaştırması">
                   <div class="g-diff-bar-row">
                     <div class="g-diff-bar-head">
                       <span class="g-diff-bar-name">Velox.exe</span>
-                      <span class="g-diff-bar-val">1.979,5 KB · 0.3 sn</span>
+                      <span class="g-diff-bar-val">2.089 KB · 0.3 sn</span>
                     </div>
                     <div class="g-diff-track"><div class="g-diff-fill" style="width:4%; min-width:12px;"></div></div>
                   </div>
@@ -3302,7 +3308,7 @@
             <article class="spotlight-card g-rail-card">
               <div>
                 <span class="key-legend">RUST · RELEASE</span>
-                <h3>~1.93 MB Tek Çalıştırılabilir</h3>
+                <h3>~2.04 MB Tek Çalıştırılabilir</h3>
                 <p>Taşınabilir mimari: USB'den bile çalışır, Windows kayıt defterini kirletmez ve ~0.3 sn içinde açılır.</p>
               </div>
               <div class="keycap-meta"><span>Çift Tıkla Aç</span><span class="mono" style="color:var(--emerald);"><span class="count-num" data-count-to="1980">1980</span> KB</span></div>
@@ -3408,7 +3414,7 @@
               <div class="ram-kpi-box"><span class="lbl">Velox Tahmini RAM</span><strong id="ram-velox-val" style="color:var(--emerald);">~410 MB</strong></div>
               <div class="ram-kpi-box"><span class="lbl">Klasik Tarayıcı (Tahmini)</span><strong id="ram-classic-val" style="color:var(--crimson);">~1.140 MB</strong></div>
               <div class="ram-kpi-box"><span class="lbl">Kurtarılan Bellek</span><strong id="ram-saved-mb" style="color:var(--cobalt-bright);">~730 MB</strong></div>
-              <div class="ram-kpi-box"><span class="lbl">Açılış Süresi / Çekirdek</span><strong id="ram-boot-speed">0.3 sn · 1.93 MB</strong></div>
+              <div class="ram-kpi-box"><span class="lbl">Açılış Süresi / Çekirdek</span><strong id="ram-boot-speed">0.3 sn · 2.04 MB</strong></div>
             </div>
 
             <div class="ram-chart-box">
@@ -3496,10 +3502,10 @@
             </div>
             <div class="spotlight-card bento-half">
               <div>
-                <h3>OLED, Saf Cam &amp; Dinamik Renk Temaları</h3>
-                <p>Arayüz yoğunluğunu, köşe yumuşaklığını ve saf siyah OLED modunu anında değiştir.</p>
+                <h3>Atelier Tema Stüdyosu, Basit/Gelişmiş Mod &amp; Kalıcı Zoom</h3>
+                <p>2D canlı renk atölyesiyle Koyu/Açık uyumu kur, Basit/Gelişmiş mod arasında geç ve her sitede yakınlaştırmayı kalıcı tut.</p>
               </div>
-              <img src="media/velox-gif-themes.gif" alt="Velox tema geçişleri" style="border-radius:12px; border:1px solid var(--border); width:100%; height:190px; object-fit:cover;">
+              <img src="media/v2/velox-v2-theme-studio.png" alt="Velox v2.0 Atelier Tema Stüdyosu" style="border-radius:12px; border:1px solid var(--border); width:100%; height:190px; object-fit:cover;">
             </div>
           </div>
         </div>
@@ -3596,7 +3602,7 @@
                 <h4>⚡ Test 1: Gerçek Açılış &amp; Dosya Boyutu</h4>
                 <p>Bu Windows 11 makinesinde derlenmiş güncel <code>Velox.exe</code> üzerinde ölçülen değerler:</p>
                 <div class="bench-kv-list">
-                  <div class="bench-kv-item is-velox"><strong>Velox.exe Dosya Boyutu</strong><span class="mono">1.979,5 KB (1.93 MB)</span></div>
+                  <div class="bench-kv-item is-velox"><strong>Velox.exe Dosya Boyutu</strong><span class="mono">2.089 KB (2.04 MB)</span></div>
                   <div class="bench-kv-item is-velox"><strong>Velox Soğuk / Sıcak Açılış</strong><span class="mono">162 ms / 40 ms</span></div>
                   <div class="bench-kv-item"><strong>Tarayıcı Y Kurulu Klasör</strong><span class="mono">1.182,1 MB (Harici Kurulum)</span></div>
                   <div class="bench-kv-item"><strong>Tarayıcı X / Z Motoru</strong><span class="mono">Kendi Motorunu Kopyalar</span></div>
@@ -3637,13 +3643,13 @@
 
             <div class="bench-matrix">
               <div class="bench-stat-pill"><strong>⚡ 162 ms / 40 ms</strong><span>Soğuk / Sıcak Açılış</span></div>
-              <div class="bench-stat-pill"><strong>📦 1.93 MB</strong><span>Tek .exe (1.979,5 KB)</span></div>
+              <div class="bench-stat-pill"><strong>📦 2.04 MB</strong><span>Tek .exe (2.089 KB)</span></div>
               <div class="bench-stat-pill"><strong>🎞️ PlayReady 4K</strong><span>Donanımsal DRM</span></div>
               <div class="bench-stat-pill"><strong>🛡️ %100 Yerel</strong><span>Apache-2.0 · 0 Takip</span></div>
             </div>
           </div>
 
-          <p style="font-size:12px; color:var(--text-muted); margin:16px 0 0;">ℹ️ <strong>Kaynak &amp; Şeffaflık Notu:</strong> Velox dosya boyutu (1.979,5 KB), açılış süresi (162 ms soğuk / 40 ms sıcak), ana kabuk belleği (31.9–56 MB) ve kurulu Tarayıcı Y disk/RAM değerleri Windows 11 test ortamında doğrudan ölçülmüştür. 4K DRM sınırları resmi Microsoft PlayReady ve Widevine belgelerine dayanır; değerler donanım ve ağ koşullarına göre değişir.</p>
+          <p style="font-size:12px; color:var(--text-muted); margin:16px 0 0;">ℹ️ <strong>Kaynak &amp; Şeffaflık Notu:</strong> Velox dosya boyutu (2.089 KB), açılış süresi (162 ms soğuk / 40 ms sıcak), ana kabuk belleği (31.9–56 MB) ve kurulu Tarayıcı Y disk/RAM değerleri Windows 11 test ortamında doğrudan ölçülmüştür. 4K DRM sınırları resmi Microsoft PlayReady ve Widevine belgelerine dayanır; değerler donanım ve ağ koşullarına göre değişir.</p>
         </div>
       </div>
     </section>
@@ -3655,9 +3661,9 @@
       <div class="container">
         <div class="lamp-line" aria-hidden="true"></div>
         <div class="section-head">
-          <div class="eyebrow">03 · YAPAY ZEKÂ &amp; KODSUZ MOD</div>
-          <h2>Sekmeni terk etmeden düşünen yapay zekâ.</h2>
-          <p class="section-desc">Arka plandaki site bulanık camın altında canlı kalırken Gemini, Claude, OpenAI veya yerel Ollama ile anında çalış; istersen kendi aracını tek tıkla ekle.</p>
+          <div class="eyebrow">03 · YAPAY ZEKÂ, DEEPL &amp; BITWARDEN KASA</div>
+          <h2>Sekmeni terk etmeden düşün, çevir ve güvenle giriş yap.</h2>
+          <p class="section-desc">Buzlu Cam AI (BYOK + yerel Ollama), DeepL Çeviri (500K/ay ücretsiz API + Web) ve Bitwarden Kasa + CSPRNG Parola Üretici yan panelde tek tıkla hazır.</p>
         </div>
 
         <!-- Asymmetric 2-Col Editorial Showcase (Buzlu Cam AI) -->
@@ -3680,7 +3686,7 @@
                 <button type="button" class="ai-chip-btn" data-ai-act="notes" onclick="selectAiAction('notes', this)">Ders Notu Çıkar</button>
               </div>
             </div>
-            <div class="liquid-glass-mock" style="background: linear-gradient(145deg, rgba(16,18,24,0.78), rgba(10,12,16,0.92)), url('media/raycast/bento-ai-glass.jpg') center/cover no-repeat;">
+            <div class="liquid-glass-mock" style="background: linear-gradient(145deg, rgba(16,18,24,0.82), rgba(10,12,16,0.94)), url('media/v2/velox-v2-deepl.png') center/cover no-repeat;">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
                 <span class="mono" style="font-size:12px; color:#fff;" id="ai-sim-model">Velox AI · Gemini / Claude / Ollama</span>
                 <span class="mono" style="font-size:11px; color:var(--emerald);" id="ai-sim-status">Bağlam Çekildi · 0.18 sn</span>
@@ -3820,12 +3826,12 @@
         </div>
 
         <div class="g-stagger-2x2">
-          <!-- Kart 1: ~1.93 MB & SHA-256 -->
+          <!-- Kart 1: ~2.04 MB & SHA-256 -->
           <article class="spotlight-card g-safe-card">
             <span class="mono" style="font-size:11.5px; color:var(--cobalt-bright);">1. DOĞRULANABİLİR İKİ PAKET · SHA-256</span>
-            <h3 style="font-family:var(--font-display); font-size:21px; margin:0;">Neden ~1.93 MB ve Nasıl Doğrularsın?</h3>
+            <h3 style="font-family:var(--font-display); font-size:21px; margin:0;">Neden ~2.04 MB ve Nasıl Doğrularsın?</h3>
             <p style="font-size:14px; color:var(--text-soft); margin:0;">~150 MB'lık gömülü ikinci bir tarayıcı motoru taşımaz; saf Rust ile derlenir ve Windows'un yerleşik resmi WebView2 motorunu kullanır.</p>
-            <img src="media/velox-gif-rust-ram.gif" alt="Rust ve RAM verimliliği" style="border-radius:14px; border:1px solid var(--border); height:120px; width:100%; object-fit:cover;">
+            <img src="media/v2/velox-v2-m3-settings.png" alt="Velox v2.0 Material Design 3 Ayarlar ve Gizlilik Merkezi" style="border-radius:14px; border:1px solid var(--border); height:135px; width:100%; object-fit:cover; object-position:top;">
             <div>
               <p style="font-size:12px; color:var(--text-muted); margin-bottom:4px;"><strong>Velox-Suite.exe</strong> (3.04 MB · 4'ü 1 Arada):</p>
               <div class="sha-box" id="sha-suite-value" style="margin-bottom:8px;">F008111E26B8A7713440A96168A15F0DF11707B99AC520A6801E95D8EF378013</div>
@@ -3851,7 +3857,7 @@
               </div>
               <div class="perm-explain-item">
                 <div class="perm-explain-top"><span class="perm-explain-title">WebView2 &amp; GPU Motoru</span><span class="perm-explain-badge req">Zorunlu</span></div>
-                <p>~1.93 MB boyutu korumak için Windows'un yerleşik resmi WebView2 motorunu kullanır.</p>
+                <p>~2.04 MB boyutu korumak için Windows'un yerleşik resmi WebView2 motorunu kullanır.</p>
               </div>
               <div class="perm-explain-item">
                 <div class="perm-explain-top"><span class="perm-explain-title">GigaLoad Köprüsü (127.0.0.1:47890)</span><span class="perm-explain-badge opt">İsteğe Bağlı</span></div>
@@ -3884,7 +3890,7 @@
             <div class="terminal-box" id="build-terminal-box">
               <div class="term-line">$ git clone https://github.com/selimoffline/velox</div>
               <div class="term-line">$ cd velox/rust_v2 &amp;&amp; cargo build --release</div>
-              <div class="term-line" style="color:#4ADE80;">Finished release in 8.47s -&gt; Velox.exe (1.979,5 KB)<span class="terminal-cursor" aria-hidden="true"></span></div>
+              <div class="term-line" style="color:#4ADE80;">Finished release in 8.47s -&gt; Velox.exe (2.089 KB)<span class="terminal-cursor" aria-hidden="true"></span></div>
             </div>
             <div class="blueprint-grid" style="grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:4px;">
               <div class="bp-cell"><div class="bp-fig">FIG_01</div><h4>main.rs &amp; Win32</h4><p>Doğrudan Windows mesaj döngüsü.</p></div>
@@ -3941,8 +3947,8 @@
               <p>Hayır. Velox içinde hiçbir analitik, hata raporlama veya uzak telemetri servisi yoktur. Yalnızca sizin ziyaret ettiğiniz sitelere ve isterseniz BYOK AI sağlayıcınıza doğrudan tarayıcıdan istek gider.</p>
             </details>
             <details class="faq-item" data-faq-cat="performans">
-              <summary>Neden Velox.exe ~1.93 MB (1.979,5 KB) boyutunda ve gerçekten hızlı mı?<span>+</span></summary>
-              <p>Gömülü tarayıcı motoru taşıyan ağır masaüstü kabukları ~150 MB boyutunda ikinci bir motor kopyalar. Velox ise saf Rust ile derlenir ve Windows'un yerleşik resmi WebView2 motorunu kullanır; bu yüzden yalnızca 1.979,5 KB boyutundadır ve saniyeler içinde açılır.</p>
+              <summary>Neden Velox.exe ~2.04 MB (2.089 KB) boyutunda ve gerçekten hızlı mı?<span>+</span></summary>
+              <p>Gömülü tarayıcı motoru taşıyan ağır masaüstü kabukları ~150 MB boyutunda ikinci bir motor kopyalar. Velox ise saf Rust ile derlenir ve Windows'un yerleşik resmi WebView2 motorunu kullanır; bu yüzden yalnızca 2.089 KB boyutundadır ve saniyeler içinde açılır.</p>
             </details>
             <details class="faq-item" data-faq-cat="guvenlik">
               <summary>Windows SmartScreen mavi uyarı ekranı çıkarsa ne yapmalıyım?<span>+</span></summary>
@@ -3950,7 +3956,7 @@
             </details>
             <details class="faq-item" data-faq-cat="kurulum">
               <summary>Velox-Suite.exe ile tekli Velox.exe arasındaki fark nedir?<span>+</span></summary>
-              <p>Tekli <strong>Velox.exe (1.93 MB)</strong> yalnızca masaüstü tarayıcıdır. <strong>Velox-Suite.exe (2.93 MB)</strong> ise Velox Tarayıcı + GigaLoad Pro köprüsü + Velox Drop Wi-Fi/Android APK + Chrome/Edge eklentisini tek tıkla <code>VeloxSuite/</code> klasörüne çıkarıp otomatik başlatır.</p>
+              <p>Tekli <strong>Velox.exe (2.04 MB)</strong> yalnızca masaüstü tarayıcıdır. <strong>Velox-Suite.exe (3.04 MB)</strong> ise Velox Tarayıcı + GigaLoad Pro köprüsü + Velox Drop Wi-Fi/Android APK + Chrome/Edge eklentisini tek tıkla <code>VeloxSuite/</code> klasörüne çıkarıp otomatik başlatır.</p>
             </details>
             <details class="faq-item" data-faq-cat="ai">
               <summary>BYOK AI anahtarım güvende mi, hangi modeller destekleniyor?<span>+</span></summary>
@@ -4104,11 +4110,11 @@
       <div class="keyboard-horizon-art" aria-hidden="true"></div>
       <div class="container" style="position:relative; z-index:2; max-width:700px;">
         <div class="eyebrow">HEMEN BAŞLA</div>
-        <h2 style="font-family:var(--font-display); font-size:clamp(2rem, 4vw, 3rem); margin-bottom:14px;">~1.93 MB indir. Farkı ilk saniyede hisset.</h2>
+        <h2 style="font-family:var(--font-display); font-size:clamp(2rem, 4vw, 3rem); margin-bottom:14px;">~2.04 MB indir. Farkı ilk saniyede hisset.</h2>
         <p class="section-desc" style="margin-bottom:26px;">Velox-Suite.exe veya Velox.exe dosyasını indir ya da GitHub üzerinden kaynak kodunu incele.</p>
         <div class="hero-ctas">
           <a class="btn-pill btn-primary" href="https://github.com/selimoffline/velox/releases/latest/download/Velox-Suite.exe" target="_blank" rel="noopener noreferrer">Velox-Suite.exe İndir (4'ü 1 Arada)</a>
-          <a class="btn-pill btn-ghost" href="https://github.com/selimoffline/velox/releases/latest/download/Velox.exe" target="_blank" rel="noopener noreferrer">Sadece Velox.exe (1.93 MB)</a>
+          <a class="btn-pill btn-ghost" href="https://github.com/selimoffline/velox/releases/latest/download/Velox.exe" target="_blank" rel="noopener noreferrer">Sadece Velox.exe (2.04 MB)</a>
         </div>
       </div>
     </section>
@@ -4208,20 +4214,67 @@
 
     // Zen sample video toggle (plays existing velox-hiz-karsilastirma.mp4 inside frame on demand)
     var zenSamplePlaying = false;
+    var HERO_SCREENS = [
+      {
+        src: 'media/v2/velox-v2-showcase.png',
+        chip: "Velox v2.0 · 8'li Özellik Vitrini",
+        desc: "İlk açılışta 8 interaktif kartla tüm özellikleri keşfet: Saf Rust, 4'lü Suite, Yayıncı Kalkanı, DeepL Çeviri ve Bitwarden Kasa."
+      },
+      {
+        src: 'media/v2/velox-v2-theme-studio.png',
+        chip: 'Atelier Tema Stüdyosu · Koyu/Açık',
+        desc: '2D renk atölyesiyle her alana kendi vurgu rengini ver; Koyu ve Açık modda sıfır kontrast hatasıyla anında uygula.'
+      },
+      {
+        src: 'media/v2/velox-v2-m3-settings.png',
+        chip: 'Google M3 Expressive · Ayarlar & Gizlilik',
+        desc: 'Canlı arama, Yayıncı Kalkanı, Basit/Gelişmiş Mod, Kalıcı Zoom ve 12 maddelik KVKK İzin Kasası tek modern merkezde.'
+      },
+      {
+        src: 'media/v2/velox-v2-deepl.png',
+        chip: 'DeepL Çeviri · API Free + Web Modu',
+        desc: 'Resmi DeepL API Free (ayda 500.000 karakter) veya anahtarsız resmi Web moduyla seçili metni yan panelde anında çevir.'
+      },
+      {
+        src: 'media/v2/velox-v2-bitwarden.png',
+        chip: 'Bitwarden Kasa & CSPRNG Üretici',
+        desc: 'Resmi Bitwarden/Vaultwarden Web kasası, yerel bw serve otomatik doldurma ve kriptografik güçlü parola üretici.'
+      }
+    ];
+    function switchHeroScreen(idx, btn) {
+      var item = HERO_SCREENS[idx];
+      if (!item) return;
+      var img = document.getElementById('hero-real-screen-img');
+      var chip = document.getElementById('hero-screen-chip');
+      var desc = document.getElementById('hero-screen-desc');
+      var vid = document.getElementById('zen-silent-video');
+      if (zenSamplePlaying && vid) toggleZenSampleVideo();
+      if (img) img.src = item.src;
+      if (vid) vid.poster = item.src;
+      if (chip) chip.textContent = item.chip;
+      if (desc) desc.textContent = item.desc;
+      document.querySelectorAll('.hero-scr-btn').forEach(function (b, i) {
+        b.classList.toggle('btn-primary', i === idx);
+        b.classList.toggle('btn-ghost', i !== idx);
+      });
+    }
+
     function toggleZenSampleVideo() {
       var vid = document.getElementById('zen-silent-video');
       var btn = document.getElementById('zen-preview-toggle');
       if (!vid || !btn) return;
       if (!zenSamplePlaying) {
+        vid.style.zIndex = '3';
         vid.src = 'media/velox-hiz-karsilastirma.mp4';
         vid.play().catch(function () {});
         btn.textContent = 'Canlı Arayüz Posterine Dön';
         zenSamplePlaying = true;
       } else {
         vid.pause();
+        vid.style.zIndex = '0';
         vid.removeAttribute('src');
         vid.load();
-        btn.textContent = 'Mevcut Hız Videosunu Çerçevede Oynat';
+        btn.textContent = 'Hız Videosunu Çerçevede Oynat';
         zenSamplePlaying = false;
       }
     }
@@ -4335,7 +4388,7 @@
       setTxt('ram-velox-val', '~' + veloxMb.toLocaleString('tr-TR') + ' MB');
       setTxt('ram-classic-val', '~' + chromeMb.toLocaleString('tr-TR') + ' MB');
       setTxt('ram-saved-mb', '~' + savedMb.toLocaleString('tr-TR') + ' MB');
-      setTxt('ram-boot-speed', (ramTurbo ? '0.3 sn' : '0.4 sn') + ' · 1.93 MB');
+      setTxt('ram-boot-speed', (ramTurbo ? '0.3 sn' : '0.4 sn') + ' · 2.04 MB');
       setTxt('ram-chart-subtitle', 'Profil: ' + p.name + ' · ' + n + ' Sekme · TURBO ' + (ramTurbo ? 'Açık' : 'Kapalı'));
 
       var maxMb = Math.max(electronMb, 1200);

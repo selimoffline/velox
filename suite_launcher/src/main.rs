@@ -10,13 +10,11 @@ use std::time::Duration;
 
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
-const VELOX_EXE: &[u8] = include_bytes!("../../Velox.exe");
-const WEBVIEW2_LOADER_DLL: &[u8] = include_bytes!("../../WebView2Loader.dll");
+const VELOX_CDN_URL: &str = "https://velox-9ml.pages.dev/downloads/Velox.exe";
+const VELOX_GH_URL: &str = "https://github.com/selimoffline/velox/releases/latest/download/Velox.exe";
 
 const GIGA_SERVER_JS: &[u8] = include_bytes!("../../suite/gigaload/server.js");
-const GIGA_PRO_EXE: &[u8] = include_bytes!("../../suite/gigaload/GigaLoad_Pro.exe");
 const GIGA_ICO: &[u8] = include_bytes!("../../suite/gigaload/gigaload.ico");
-const GIGA_BAT: &[u8] = include_bytes!("../../suite/gigaload/GigaLoad_Baslat.bat");
 const GIGA_PUB_HTML: &[u8] = include_bytes!("../../suite/gigaload/public/index.html");
 const GIGA_PUB_CSS: &[u8] = include_bytes!("../../suite/gigaload/public/styles.css");
 const GIGA_PUB_OBS_CSS: &[u8] = include_bytes!("../../suite/gigaload/public/velox-obsidian.css");
@@ -32,7 +30,6 @@ const EXT_ICON_128: &[u8] = include_bytes!("../../extensions/velox-assistant/ico
 
 const DROP_SERVER_JS: &[u8] = include_bytes!("../../suite/veloxdrop/server.js");
 const DROP_ICO: &[u8] = include_bytes!("../../suite/veloxdrop/veloxdrop.ico");
-const DROP_BAT: &[u8] = include_bytes!("../../suite/veloxdrop/VeloxDrop_Baslat.bat");
 const DROP_PUB_HTML: &[u8] = include_bytes!("../../suite/veloxdrop/public/index.html");
 const DROP_PUB_LOGO: &[u8] = include_bytes!("../../suite/veloxdrop/public/veloxdrop-logo.png");
 const DROP_PUB_APK: &[u8] = include_bytes!("../../suite/veloxdrop/public/VeloxDrop.apk");
@@ -46,13 +43,38 @@ fn write_asset(path: &Path, bytes: &[u8]) {
     }
 }
 
-fn is_gigaload_listening() -> bool {
-    let addr: SocketAddr = "127.0.0.1:47890".parse().unwrap();
-    TcpStream::connect_timeout(&addr, Duration::from_millis(250)).is_ok()
+fn ensure_velox_binary(exe_dir: &Path, suite_dir: &Path, target: &Path) -> bool {
+    if target.is_file() && fs::metadata(target).map(|m| m.len() > 100_000).unwrap_or(false) {
+        return true;
+    }
+    let _ = fs::create_dir_all(suite_dir);
+    let sibling = exe_dir.join("Velox.exe");
+    if sibling.is_file() && fs::metadata(&sibling).map(|m| m.len() > 100_000).unwrap_or(false) {
+        if fs::copy(&sibling, target).is_ok() {
+            return true;
+        }
+    }
+    for url in [VELOX_CDN_URL, VELOX_GH_URL] {
+        let tmp = suite_dir.join("Velox.exe.tmp");
+        let status = Command::new("curl.exe")
+            .args(["-fsSL", "--retry", "2", "-o"])
+            .arg(&tmp)
+            .arg(url)
+            .creation_flags(CREATE_NO_WINDOW)
+            .status();
+        if matches!(status, Ok(s) if s.success())
+            && fs::metadata(&tmp).map(|m| m.len() > 100_000).unwrap_or(false)
+            && fs::rename(&tmp, target).is_ok()
+        {
+            return true;
+        }
+        let _ = fs::remove_file(&tmp);
+    }
+    false
 }
 
-fn is_veloxdrop_listening() -> bool {
-    let addr: SocketAddr = "127.0.0.1:47777".parse().unwrap();
+fn is_port_listening(port: u16) -> bool {
+    let addr: SocketAddr = ([127, 0, 0, 1], port).into();
     TcpStream::connect_timeout(&addr, Duration::from_millis(250)).is_ok()
 }
 
@@ -70,13 +92,9 @@ fn main() {
     let ext_dir = suite_dir.join("extensions").join("velox-assistant");
 
     let velox_target = suite_dir.join("Velox.exe");
-    write_asset(&velox_target, VELOX_EXE);
-    write_asset(&suite_dir.join("WebView2Loader.dll"), WEBVIEW2_LOADER_DLL);
 
     write_asset(&giga_dir.join("server.js"), GIGA_SERVER_JS);
-    write_asset(&giga_dir.join("GigaLoad_Pro.exe"), GIGA_PRO_EXE);
     write_asset(&giga_dir.join("gigaload.ico"), GIGA_ICO);
-    write_asset(&giga_dir.join("GigaLoad_Baslat.bat"), GIGA_BAT);
     write_asset(&giga_pub.join("index.html"), GIGA_PUB_HTML);
     write_asset(&giga_pub.join("styles.css"), GIGA_PUB_CSS);
     write_asset(&giga_pub.join("velox-obsidian.css"), GIGA_PUB_OBS_CSS);
@@ -92,12 +110,11 @@ fn main() {
 
     write_asset(&drop_dir.join("server.js"), DROP_SERVER_JS);
     write_asset(&drop_dir.join("veloxdrop.ico"), DROP_ICO);
-    write_asset(&drop_dir.join("VeloxDrop_Baslat.bat"), DROP_BAT);
     write_asset(&drop_pub.join("index.html"), DROP_PUB_HTML);
     write_asset(&drop_pub.join("veloxdrop-logo.png"), DROP_PUB_LOGO);
     write_asset(&drop_pub.join("VeloxDrop.apk"), DROP_PUB_APK);
 
-    if !is_gigaload_listening() {
+    if !is_port_listening(47890) {
         let _ = Command::new("node")
             .arg("server.js")
             .current_dir(&giga_dir)
@@ -105,7 +122,7 @@ fn main() {
             .spawn();
     }
 
-    if !is_veloxdrop_listening() {
+    if !is_port_listening(47777) {
         let _ = Command::new("node")
             .arg("server.js")
             .current_dir(&drop_dir)
@@ -113,7 +130,9 @@ fn main() {
             .spawn();
     }
 
-    let _ = Command::new(&velox_target)
-        .current_dir(&suite_dir)
-        .spawn();
+    if ensure_velox_binary(&exe_dir, &suite_dir, &velox_target) {
+        let _ = Command::new(&velox_target)
+            .current_dir(&suite_dir)
+            .spawn();
+    }
 }

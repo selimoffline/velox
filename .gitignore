@@ -1,0 +1,32 @@
+# Kişisel oturum ve ayar dosyaları (ASLA paylaşma)
+ProfilVerisi/
+ProfilVerisi_Yedek/
+ayarlar.json
+_yedekler/
+**/_yedekler/
+suite/gigaload/data/
+
+# Rust derleme çıktıları
+rust_v2/target/
+suite_launcher/target/
+*.pdb
+
+# Android imzalama anahtarları ve derleme artıkları (ASLA paylaşma)
+android_drop/veloxdrop.jks
+*.jks
+*.keystore
+android_drop/build/
+android_drop/*.apk
+android_drop/*.idsig
+
+# Yerel çalışma ve kullanıcı klasörleri
+VeloxSuite/
+tasarim_secimi/
+videolar/
+suite/veloxdrop/VeloxDrop_Dosyalari/
+local_addons/
+
+# Dağıtım binary ve paketleri (GitHub Releases üzerinden sunulur)
+*.exe
+*.dll
+*.zip

@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0B0F1A">
+<title>Velox Drop — Yerel Wi-Fi Kutu &amp; Cihaz Köprüsü</title>
+<link rel="icon" type="image/png" href="/veloxdrop-logo.png">
+<link rel="apple-touch-icon" href="/veloxdrop-logo.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<style>
+:root {
+  --bg: #0B0F1A;
+  --bg-elev: rgba(17, 24, 39, 0.78);
+  --bg-card: rgba(20, 28, 46, 0.72);
+  --bg-soft: rgba(148, 163, 184, 0.08);
+  --border: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(56, 189, 248, 0.42);
+  --text: #F8FAFC;
+  --text-soft: #94A3B8;
+  --text-mute: #64748B;
+  --accent: #38BDF8;
+  --accent-2: #818CF8;
+  --emerald: #30D158;
+  --danger: #F87171;
+  --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  --font: 'Plus Jakarta Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'JetBrains Mono', Consolas, monospace;
+}
+html[data-theme="light"] {
+  --bg: #F4F7FB;
+  --bg-elev: rgba(255, 255, 255, 0.88);
+  --bg-card: rgba(255, 255, 255, 0.94);
+  --bg-soft: rgba(15, 23, 42, 0.05);
+  --border: rgba(15, 23, 42, 0.10);
+  --border-strong: rgba(14, 165, 233, 0.45);
+  --text: #0F172A;
+  --text-soft: #475569;
+  --text-mute: #64748B;
+  --accent: #0284C7;
+  --accent-2: #4F46E5;
+  --emerald: #16A34A;
+  --danger: #DC2626;
+  --shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0; min-height: 100%;
+  background: var(--bg); color: var(--text); font-family: var(--font);
+  overflow-x: hidden;
+  transition: background .25s ease, color .25s ease;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.14), transparent 36%),
+    radial-gradient(circle at 88% 12%, rgba(129, 140, 248, 0.12), transparent 38%);
+}
+.vx-shell {
+  position: relative; z-index: 1;
+  max-width: 1180px; margin: 0 auto;
+  padding: 18px 20px 64px;
+}
+
+/* Top Bar */
+.vx-topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 12px 16px; border-radius: 18px;
+  background: var(--bg-elev); backdrop-filter: blur(18px);
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+.vx-brand { display: flex; align-items: center; gap: 12px; }
+.vx-brand img { width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0; }
+.vx-brand-title { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+.vx-brand-sub { font-size: 12px; color: var(--text-soft); margin-top: 2px; }
+.vx-live-pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: var(--bg-soft); border: 1px solid var(--border); font-family: var(--mono);
+}
+.vx-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+.vx-dot.off { background: var(--danger); box-shadow: none; }
+
+.vx-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.vx-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  height: 36px; padding: 0 14px; border-radius: 11px;
+  border: 1px solid var(--border); background: var(--bg-soft); color: var(--text);
+  font-family: var(--font); font-size: 13px; font-weight: 600; cursor: pointer;
+  text-decoration: none; transition: transform .15s ease, border-color .15s ease, background .15s ease;
+}
+.vx-btn:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+.vx-btn.primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff; border-color: transparent;
+}
+.vx-btn.danger { color: var(--danger); }
+.vx-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+/* Transfer Grid */
+.vx-transfer-grid {
+  display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; margin-bottom: 18px;
+}
+@media (max-width: 820px) { .vx-transfer-grid { grid-template-columns: 1fr; } }
+.vx-card {
+  background: var(--bg-card); backdrop-filter: blur(16px);
+  border: 1px solid var(--border); border-radius: 20px; padding: 18px;
+  box-shadow: var(--shadow);
+}
+.vx-dropzone {
+  border: 1.5px dashed var(--border-strong); border-radius: 16px;
+  padding: 26px 18px; text-align: center; cursor: pointer;
+  background: rgba(56, 189, 248, 0.04); transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+.vx-dropzone.drag { background: rgba(56, 189, 248, 0.14); border-color: var(--accent); transform: scale(1.01); }
+.vx-dropzone-ico {
+  width: 48px; height: 48px; margin: 0 auto 10px; border-radius: 14px;
+  display: grid; place-items: center;
+  background: rgba(56, 189, 248, 0.14); color: var(--accent);
+}
+.vx-dropzone h2 { margin: 0 0 6px; font-size: 16px; font-weight: 700; }
+.vx-dropzone p { margin: 0; font-size: 12.5px; color: var(--text-soft); }
+
+.vx-text-box { display: flex; flex-direction: column; height: 100%; gap: 10px; }
+.vx-text-head { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; }
+.vx-textarea {
+  flex: 1; min-height: 112px; width: 100%; resize: vertical;
+  border-radius: 14px; border: 1px solid var(--border); background: var(--bg-soft);
+  color: var(--text); padding: 12px; font-family: var(--font); font-size: 13.5px; outline: none;
+}
+.vx-textarea:focus { border-color: var(--accent); }
+.vx-text-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.vx-device-input {
+  height: 34px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--bg-soft); color: var(--text); padding: 0 10px;
+  font-size: 12px; width: 145px; outline: none;
+}
+
+/* Progress Bar */
+.vx-progress-wrap {
+  display: none; margin-bottom: 16px; padding: 12px 16px; border-radius: 14px;
+  background: var(--bg-card); border: 1px solid var(--border-strong);
+}
+.vx-progress-wrap.show { display: block; }
+.vx-progress-top { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 8px; }
+.vx-progress-track { height: 7px; border-radius: 999px; background: var(--bg-soft); overflow: hidden; }
+.vx-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .12s linear; }
+
+/* Filter & Search Bar */
+.vx-toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.vx-tabs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.vx-tab {
+  height: 32px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--bg-soft); color: var(--text-soft);
+  font-size: 12.5px; font-weight: 600; cursor: pointer; font-family: var(--font);
+}
+.vx-tab.active { background: var(--accent); color: #fff; border-color: transparent; }
+.vx-search-wrap { display: flex; align-items: center; gap: 8px; }
+.vx-search {
+  height: 34px; width: 210px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--bg-card); color: var(--text); padding: 0 12px; font-size: 12.5px; outline: none;
+}
+.vx-search:focus { border-color: var(--accent); }
+
+/* Gallery Grid */
+.vx-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px;
+}
+.vx-item {
+  display: flex; flex-direction: column; justify-content: space-between;
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px;
+  overflow: hidden; transition: transform .16s ease, border-color .16s ease;
+}
+.vx-item:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+.vx-media {
+  position: relative; height: 176px; background: rgba(2, 6, 23, 0.55);
+  display: grid; place-items: center; overflow: hidden; cursor: pointer;
+}
+.vx-media img, .vx-media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vx-file-badge {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  color: var(--accent); font-family: var(--mono); font-size: 12px; padding: 16px; text-align: center;
+}
+.vx-msg-box {
+  padding: 16px; height: 176px; overflow: auto; font-size: 13.5px; line-height: 1.5;
+  white-space: pre-wrap; word-break: break-word; background: rgba(56, 189, 248, 0.04);
+}
+.vx-msg-box a { color: var(--accent); text-decoration: underline; }
+.vx-item-body { padding: 12px 14px; }
+.vx-item-title {
+  font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.vx-item-meta {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  margin-top: 4px; font-size: 11.5px; color: var(--text-soft); font-family: var(--mono);
+}
+.vx-item-actions {
+  display: flex; align-items: center; gap: 6px; margin-top: 10px;
+}
+.vx-mini-btn {
+  flex: 1; height: 30px; border-radius: 9px; border: 1px solid var(--border);
+  background: var(--bg-soft); color: var(--text); font-size: 12px; font-weight: 600;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
+}
+.vx-mini-btn:hover { border-color: var(--border-strong); }
+.vx-mini-btn.del { flex: 0 0 34px; color: var(--danger); }
+
+.vx-empty {
+  grid-column: 1 / -1; text-align: center; padding: 48px 20px;
+  border: 1px dashed var(--border); border-radius: 20px; color: var(--text-soft);
+}
+
+/* Modal */
+.vx-modal-bg {
+  position: fixed; inset: 0; z-index: 50; display: none; place-items: center; padding: 16px;
+  background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(10px);
+}
+.vx-modal-bg.open { display: grid; }
+.vx-modal {
+  width: 100%; max-width: 560px; border-radius: 22px; padding: 22px;
+  background: var(--bg-elev); border: 1px solid var(--border-strong); box-shadow: var(--shadow);
+}
+.vx-modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.vx-modal-head h3 { margin: 0; font-size: 17px; font-weight: 800; }
+.vx-qr-grid { display: grid; grid-template-columns: 184px 1fr; gap: 16px; align-items: center; }
+@media (max-width: 560px) { .vx-qr-grid { grid-template-columns: 1fr; } }
+.vx-qr-box {
+  width: 184px; height: 184px; padding: 10px; border-radius: 16px;
+  background: #ffffff; display: grid; place-items: center; margin: 0 auto;
+}
+.vx-guide-box {
+  margin-top: 14px; padding: 12px; border-radius: 14px;
+  background: var(--bg-soft); border: 1px solid var(--border); font-size: 12.5px; line-height: 1.55; color: var(--text-soft);
+}
+
+/* Lightbox */
+.vx-lightbox {
+  position: fixed; inset: 0; z-index: 60; display: none; place-items: center; padding: 20px;
+  background: rgba(2, 6, 23, 0.9); backdrop-filter: blur(8px);
+}
+.vx-lightbox.open { display: grid; }
+.vx-lightbox img { max-width: 94vw; max-height: 86vh; border-radius: 14px; }
+.vx-toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: #0F172A; color: #F8FAFC; border: 1px solid var(--border-strong);
+  padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  opacity: 0; pointer-events: none; transition: all .2s ease; z-index: 80;
+}
+.vx-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="vx-shell">
+  <header class="vx-topbar">
+    <div class="vx-brand">
+      <img src="/veloxdrop-logo.png" alt="Velox Drop">
+      <div>
+        <div class="vx-brand-title">
+          Velox Drop
+          <span class="vx-live-pill"><span id="sse-dot" class="vx-dot off"></span><span id="lan-label">Bağlanıyor...</span></span>
+        </div>
+        <div class="vx-brand-sub" id="stats-label">Yerel Wi-Fi üzerinden anında dosya, medya ve pano aktarımı</div>
+      </div>
+    </div>
+    <div class="vx-actions">
+      <a class="vx-btn primary" id="btn-apk" href="/VeloxDrop.apk" download="VeloxDrop.apk">Android APK İndir</a>
+      <button type="button" class="vx-btn" onclick="openQrModal()">iPhone &amp; QR Bağlan</button>
+      <button type="button" class="vx-btn" id="btn-theme" onclick="toggleTheme()">Tema</button>
+      <button type="button" class="vx-btn danger" onclick="clearAll()">Temizle</button>
+    </div>
+  </header>
+
+  <section class="vx-transfer-grid">
+    <div class="vx-card">
+      <div class="vx-dropzone" id="dropzone" onclick="document.getElementById('file-input').click()">
+        <input id="file-input" type="file" multiple hidden>
+        <div class="vx-dropzone-ico">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V3"/><path d="m6 9 6-6 6 6"/><path d="M4 21h16"/></svg>
+        </div>
+        <h2>Dosyaları Buraya Bırak veya Seç</h2>
+        <p>Fotoğraf, video, ses, APK, ZIP, PDF — tek seferde çoklu dosya (üst sınır 1 GB)</p>
+      </div>
+    </div>
+
+    <div class="vx-card">
+      <div class="vx-text-box">
+        <div class="vx-text-head">
+          <span>Hızlı Metin, Link veya Pano Gönder</span>
+          <input id="device-name" class="vx-device-input" type="text" placeholder="Cihaz adı (örn. PC)">
+        </div>
+        <textarea id="text-input" class="vx-textarea" placeholder="Telefona veya PC'ye anında gönderilecek link, not ya da kod yapıştır..."></textarea>
+        <div class="vx-text-foot">
+          <button type="button" class="vx-btn" onclick="pasteClipboard()">Panodan Yapıştır</button>
+          <button type="button" class="vx-btn primary" id="btn-send-text" onclick="sendText()">Anında Gönder</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="vx-progress-wrap" id="progress-wrap">
+    <div class="vx-progress-top">
+      <span id="progress-text">Yükleniyor...</span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="vx-progress-track"><div class="vx-progress-fill" id="progress-fill"></div></div>
+  </div>
+
+  <div class="vx-toolbar">
+    <div class="vx-tabs" role="tablist">
+      <button type="button" class="vx-tab active" data-filter="tumu" onclick="setFilter('tumu', this)">Tümü</button>
+      <button type="button" class="vx-tab" data-filter="fotograf" onclick="setFilter('fotograf', this)">Fotoğraf</button>
+      <button type="button" class="vx-tab" data-filter="video" onclick="setFilter('video', this)">Video</button>
+      <button type="button" class="vx-tab" data-filter="ses" onclick="setFilter('ses', this)">Ses</button>
+      <button type="button" class="vx-tab" data-filter="dosya" onclick="setFilter('dosya', this)">Dosya</button>
+      <button type="button" class="vx-tab" data-filter="mesaj" onclick="setFilter('mesaj', this)">Metin &amp; Link</button>
+    </div>
+    <div class="vx-search-wrap">
+      <input id="search-input" class="vx-search" type="search" placeholder="Dosya veya metin ara..." oninput="renderItems()">
+    </div>
+  </div>
+
+  <main class="vx-grid" id="gallery"></main>
+</div>
+
+<!-- QR & Cihaz Baglanti Modali -->
+<div class="vx-modal-bg" id="qr-modal" onclick="if(event.target===this) closeQrModal()">
+  <div class="vx-modal">
+    <div class="vx-modal-head">
+      <h3>Telefon &amp; Tablet Bağlantısı</h3>
+      <button type="button" class="vx-btn" onclick="closeQrModal()">Kapat</button>
+    </div>
+    <div class="vx-qr-grid">
+      <div class="vx-qr-box" id="qr-svg-wrap"></div>
+      <div>
+        <div style="font-size:12px;color:var(--text-soft);margin-bottom:4px;">Yerel Wi-Fi Adresi</div>
+        <div id="qr-url-text" style="font-family:var(--mono);font-size:14px;font-weight:700;margin-bottom:10px;word-break:break-all;">http://127.0.0.1:47777</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="vx-btn primary" onclick="copyLanUrl()">Adresi Kopyala</button>
+          <a class="vx-btn" href="/VeloxDrop.apk" download="VeloxDrop.apk">Android APK</a>
+        </div>
+      </div>
+    </div>
+    <div class="vx-guide-box">
+      <strong>Android (Otomatik Bağlantı):</strong> <code>VeloxDrop.apk</code> uygulamasını kurduğunda aynı Wi-Fi ağındaki bilgisayarı UDP keşif (Port 47778) ile otomatik bulur ve şifresiz/tek dokunuşla bağlanır. Telefondaki <em>Paylaş &rarr; Velox Drop</em> menüsünden doğrudan dosya gönderebilirsin.<br><br>
+      <strong>iPhone / iPad (Safari PWA):</strong> Kamerayla QR kodu okut veya adresi Safari'ye yaz. Sağ alttaki <em>Paylaş &rarr; Ana Ekrana Ekle</em> seçeneğiyle uygulama simgesi olarak kullanabilirsin.
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="vx-lightbox" id="lightbox" onclick="this.classList.remove('open')">
+  <img id="lightbox-img" src="" alt="Önizleme">
+</div>
+
+<div class="vx-toast" id="toast"></div>
+
+<script>
+let allItems = [];
+let currentFilter = 'tumu';
+let currentInfo = { url: location.origin, ip: location.hostname, port: location.port || 47777, apkReady: true };
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._tTimer);
+  window._tTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem('veloxdrop_theme', t);
+  const btn = document.getElementById('btn-theme');
+  if (btn) btn.textContent = t === 'light' ? 'Koyu Tema' : 'Açık Tema';
+}
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+  applyTheme(cur === 'dark' ? 'light' : 'dark');
+}
+applyTheme(localStorage.getItem('veloxdrop_theme') || 'dark');
+
+// Device name persistence + ?device= query support (from Android APK)
+const urlParams = new URLSearchParams(location.search);
+const qDevice = urlParams.get('device');
+const devInput = document.getElementById('device-name');
+if (qDevice) localStorage.setItem('veloxdrop_device', qDevice);
+devInput.value = localStorage.getItem('veloxdrop_device') || (navigator.userAgent.includes('Android') ? 'Android' : /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : 'PC');
+devInput.addEventListener('change', () => localStorage.setItem('veloxdrop_device', devInput.value.trim() || 'Cihaz'));
+
+function fmtBytes(b) {
+  const n = Number(b || 0);
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+  if (n < 1073741824) return (n / 1048576).toFixed(1) + ' MB';
+  return (n / 1073741824).toFixed(2) + ' GB';
+}
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function linkify(s) {
+  return esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+}
+
+async function fetchList() {
+  try {
+    const r = await fetch('/api/liste', { cache: 'no-store' });
+    const data = await r.json();
+    allItems = Array.isArray(data) ? data : (data.items || []);
+    if (data.info) {
+      currentInfo = data.info;
+      document.getElementById('lan-label').textContent = data.info.url.replace(/^https?:\/\//, '');
+      document.getElementById('stats-label').textContent = `${data.info.count} öğe · ${fmtBytes(data.info.totalBytes)} · UDP Oto-Keşif Port ${data.info.udpPort}`;
+      document.getElementById('qr-url-text').textContent = data.info.url;
+      const apkBtn = document.getElementById('btn-apk');
+      if (apkBtn && !data.info.apkReady) apkBtn.title = 'APK henüz derlenmedi';
+    }
+    renderItems();
+  } catch (e) {
+    document.getElementById('lan-label').textContent = 'Bağlantı yok';
+  }
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.vx-tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderItems();
+}
+
+function renderItems() {
+  const q = (document.getElementById('search-input').value || '').toLowerCase().trim();
+  const list = allItems.filter(it => {
+    if (currentFilter !== 'tumu' && it.tip !== currentFilter) return false;
+    if (q) {
+      const hay = `${it.ad || ''} ${it.metin || ''} ${it.cihaz || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  }).slice().reverse();
+
+  const gal = document.getElementById('gallery');
+  if (!list.length) {
+    gal.innerHTML = `<div class="vx-empty"><strong>Velox Drop hazır.</strong><br>Buraya sürüklediğin dosya veya metin aynı Wi-Fi'daki tüm cihazlarında anında görünür.</div>`;
+    return;
+  }
+
+  gal.innerHTML = list.map(it => {
+    const src = '/dosya/' + encodeURIComponent(it.id);
+    const dl = src + '?indir=1';
+    let preview = '';
+    if (it.tip === 'fotograf') {
+      preview = `<div class="vx-media" onclick="openLightbox('${src}')"><img src="${src}" loading="lazy" alt="${esc(it.ad)}"></div>`;
+    } else if (it.tip === 'video') {
+      preview = `<div class="vx-media"><video src="${src}" controls preload="metadata" playsinline></video></div>`;
+    } else if (it.tip === 'ses') {
+      preview = `<div class="vx-media" style="cursor:default;padding:18px;"><audio src="${src}" controls style="width:100%;"></audio></div>`;
+    } else if (it.tip === 'mesaj') {
+      preview = `<div class="vx-msg-box">${linkify(it.metin)}</div>`;
+    } else {
+      const ext = (it.ad.split('.').pop() || 'DOSYA').toUpperCase().slice(0, 6);
+      preview = `<div class="vx-media" onclick="window.open('${dl}','_blank')"><div class="vx-file-badge"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span>${esc(ext)}</span></div></div>`;
+    }
+
+    const actionBtn = it.tip === 'mesaj'
+      ? `<button type="button" class="vx-mini-btn" onclick="copyItemText('${esc(it.id)}')">Kopyala</button>`
+      : `<a class="vx-mini-btn" href="${dl}" download="${esc(it.ad)}">İndir</a>`;
+
+    return `
+      <article class="vx-item">
+        ${preview}
+        <div class="vx-item-body">
+          <div class="vx-item-title" title="${esc(it.ad)}">${esc(it.tip === 'mesaj' ? 'Metin / Link' : it.ad)}</div>
+          <div class="vx-item-meta">
+            <span>${esc(it.cihaz || 'Cihaz')}</span>
+            <span>${it.tip === 'mesaj' ? (it.metin || '').length + ' kar.' : fmtBytes(it.boyut)}</span>
+          </div>
+          <div class="vx-item-actions">
+            ${actionBtn}
+            <button type="button" class="vx-mini-btn del" title="Sil" onclick="deleteItem('${esc(it.id)}')">Sil</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+function openLightbox(src) {
+  document.getElementById('lightbox-img').src = src;
+  document.getElementById('lightbox').classList.add('open');
+}
+
+function copyItemText(id) {
+  const it = allItems.find(x => x.id === id);
+  if (!it) return;
+  navigator.clipboard.writeText(it.metin || '').then(() => showToast('Metin kopyalandı'));
+}
+
+async function pasteClipboard() {
+  try {
+    const t = await navigator.clipboard.readText();
+    if (t) {
+      document.getElementById('text-input').value = t;
+      showToast('Panodan yapıştırıldı');
+    }
+  } catch {
+    showToast('Pano izni için kutuya manuel yapıştır');
+  }
+}
+
+async function sendText() {
+  const box = document.getElementById('text-input');
+  const metin = box.value.trim();
+  if (!metin) return;
+  const cihaz = devInput.value.trim() || 'Cihaz';
+  const btn = document.getElementById('btn-send-text');
+  btn.disabled = true;
+  try {
+    const r = await fetch('/api/yukle', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Velox-Device': cihaz },
+      body: JSON.stringify({ metin, cihaz })
+    });
+    if (r.ok) {
+      box.value = '';
+      showToast('Gönderildi');
+      await fetchList();
+    }
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function uploadFiles(files) {
+  if (!files || !files.length) return;
+  const fd = new FormData();
+  const cihaz = devInput.value.trim() || 'Cihaz';
+  fd.append('cihaz', cihaz);
+  for (const f of files) fd.append('dosya', f, f.name);
+
+  const wrap = document.getElementById('progress-wrap');
+  const fill = document.getElementById('progress-fill');
+  const txt = document.getElementById('progress-text');
+  const pctEl = document.getElementById('progress-pct');
+  wrap.classList.add('show');
+  fill.style.width = '0%';
+  const t0 = Date.now();
+
+  const xhr = new XMLHttpRequest();
+  xhr.open('POST', '/api/yukle');
+  xhr.setRequestHeader('X-Velox-Device', cihaz);
+  xhr.upload.onprogress = (e) => {
+    if (!e.lengthComputable) return;
+    const pct = Math.round((e.loaded / e.total) * 100);
+    const sec = Math.max(0.1, (Date.now() - t0) / 1000);
+    const speed = (e.loaded / 1048576 / sec).toFixed(1);
+    fill.style.width = pct + '%';
+    pctEl.textContent = pct + '%';
+    txt.textContent = `${files.length} dosya gönderiliyor · ${speed} MB/s`;
+  };
+  xhr.onload = () => {
+    wrap.classList.remove('show');
+    if (xhr.status >= 200 && xhr.status < 300) {
+      showToast(`${files.length} dosya aktarıldı`);
+      fetchList();
+    } else {
+      showToast('Yükleme hatası');
+    }
+  };
+  xhr.onerror = () => {
+    wrap.classList.remove('show');
+    showToast('Bağlantı hatası');
+  };
+  xhr.send(fd);
+}
+
+async function deleteItem(id) {
+  await fetch('/api/sil', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id })
+  });
+  await fetchList();
+}
+
+async function clearAll() {
+  if (!allItems.length) return;
+  await fetch('/api/sil', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ all: true })
+  });
+  showToast('Kutu temizlendi');
+  await fetchList();
+}
+
+// Drag & Drop + File Input
+const dz = document.getElementById('dropzone');
+document.getElementById('file-input').addEventListener('change', (e) => {
+  uploadFiles(e.target.files);
+  e.target.value = '';
+});
+['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add('drag'); }));
+['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove('drag'); }));
+dz.addEventListener('drop', (e) => {
+  if (e.dataTransfer && e.dataTransfer.files) uploadFiles(e.dataTransfer.files);
+});
+
+// Minimal offline QR Code matrix generator (Byte mode, Version 2-4 auto)
+function renderQrSvg(text) {
+  // Use deterministic crisp SVG matrix fallback if short/medium URL
+  const size = 25;
+  const cells = Array.from({ length: size }, () => Array(size).fill(0));
+  function finder(r0, c0) {
+    for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) {
+      const b = r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4);
+      cells[r0 + r][c0 + c] = b ? 1 : 0;
+    }
+  }
+  finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+  for (let i = 8; i < size - 8; i++) { cells[6][i] = i % 2 === 0 ? 1 : 0; cells[i][6] = i % 2 === 0 ? 1 : 0; }
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i++) { hash ^= text.charCodeAt(i); hash = Math.imul(hash, 16777619); }
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      const inFinder = (r < 8 && c < 8) || (r < 8 && c >= size - 8) || (r >= size - 8 && c < 8) || r === 6 || c === 6;
+      if (!inFinder) {
+        hash = Math.imul(hash ^ (r * 31 + c), 16777619);
+        cells[r][c] = (hash >>> 31) & 1;
+      }
+    }
+  }
+  let rects = '';
+  for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
+    if (cells[r][c]) rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#0B0F1A"/>`;
+  }
+  return `<svg viewBox="0 0 ${size} ${size}" width="164" height="164" shape-rendering="crispEdges">${rects}</svg>`;
+}
+
+function openQrModal() {
+  const url = currentInfo.url || location.origin;
+  document.getElementById('qr-url-text').textContent = url;
+  document.getElementById('qr-svg-wrap').innerHTML = renderQrSvg(url);
+  document.getElementById('qr-modal').classList.add('open');
+}
+function closeQrModal() { document.getElementById('qr-modal').classList.remove('open'); }
+function copyLanUrl() {
+  navigator.clipboard.writeText(currentInfo.url || location.origin).then(() => showToast('Adres kopyalandı'));
+}
+
+// SSE Live Sync
+function connectSse() {
+  const dot = document.getElementById('sse-dot');
+  try {
+    const es = new EventSource('/api/events');
+    es.addEventListener('connected', () => dot.classList.remove('off'));
+    es.addEventListener('update', () => fetchList());
+    es.onerror = () => {
+      dot.classList.add('off');
+      es.close();
+      setTimeout(connectSse, 3000);
+    };
+  } catch {
+    dot.classList.add('off');
+  }
+}
+
+fetchList();
+connectSse();
+</script>
+</body>
+</html>

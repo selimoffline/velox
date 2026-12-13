@@ -1,0 +1,151 @@
+/* Velox Suite Unified Obsidian Noir Theme */
+@keyframes vxCockpitRise {
+  0% { opacity: 0; filter: blur(8px); transform: translateY(14px); }
+  100% { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+
+body {
+  background: #07080A !important;
+  color: #FFFFFF !important;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
+
+.ambient-orb.orb-ruby {
+  background: radial-gradient(circle, rgba(255, 99, 99, 0.24), transparent 65%) !important;
+}
+.ambient-orb.orb-cyan {
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.18), transparent 65%) !important;
+}
+
+.cockpit-shell {
+  animation: vxCockpitRise 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.glass-panel, .command-dock, .stat-card, .queue-card, .modal-card {
+  background: rgba(16, 17, 20, 0.84) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(18px) saturate(150%) !important;
+}
+
+.btn-primary, button.primary, .launch-btn {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(255, 69, 58, 0.24), rgba(229, 72, 77, 0.14)), #14151A !important;
+  border: 1px solid rgba(255, 69, 58, 0.48) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 0 24px rgba(255, 69, 58, 0.22) !important;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, border-color 0.22s ease !important;
+}
+.btn-primary:hover, button.primary:hover, .launch-btn:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 10px 28px rgba(255, 69, 58, 0.34) !important;
+}
+.btn-primary:active, button.primary:active, .launch-btn:active {
+  transform: scale(0.96);
+}
+.btn-primary::after, button.primary::after, .launch-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.26), transparent);
+  transform: translateX(-140%) skewX(-20deg);
+  pointer-events: none;
+}
+
+@keyframes vxGigaShimmer {
+  0% { transform: translateX(-140%) skewX(-20deg); }
+  100% { transform: translateX(250%) skewX(-20deg); }
+}
+@keyframes vxLiquidBar {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(220%); }
+}
+@keyframes vxSonarDot {
+  0% { transform: scale(0.85); opacity: 0.85; }
+  100% { transform: scale(2.35); opacity: 0; }
+}
+@keyframes vxTaskCardIn {
+  0% { opacity: 0; transform: translateY(10px) scale(0.985); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.brand-subtitle {
+  color: #FF453A !important;
+}
+
+/* 16x Liquid Download Progress Sheen & Radar Engine Dot */
+.progress-fill, .bar-fill, .chunk-fill {
+  position: relative;
+  overflow: hidden;
+}
+.progress-fill::after, .bar-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.36), transparent);
+  pointer-events: none;
+}
+
+.nav-item {
+  position: relative;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, border-color 0.2s ease !important;
+}
+.nav-item:hover {
+  transform: translateX(3px);
+}
+.nav-item.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 999px;
+  background: #FF453A;
+  box-shadow: 0 0 10px #FF453A;
+}
+
+input[type="url"], input[type="text"], input[type="search"] {
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease !important;
+}
+input[type="url"]:focus, input[type="text"]:focus, input[type="search"]:focus {
+  border-color: rgba(56, 189, 248, 0.62) !important;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.32), 0 0 22px rgba(56, 189, 248, 0.18), 0 0 16px rgba(255, 69, 58, 0.14) !important;
+}
+
+.status-indicator {
+  position: relative;
+}
+.status-indicator::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn-primary:hover::after, button.primary:hover::after, .launch-btn:hover::after {
+    animation: vxGigaShimmer 0.72s ease forwards;
+  }
+  .progress-fill::after, .bar-fill::after {
+    animation: vxLiquidBar 1.55s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  .status-indicator::after {
+    animation: vxSonarDot 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  }
+  .queue-card, .task-card, .download-card {
+    animation: vxTaskCardIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cockpit-shell { animation: none !important; opacity: 1 !important; filter: none !important; }
+}

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="tr" data-oled="false">
+<head>
+  <meta charset="UTF-8">
+  <title>Velox Assistant</title>
+  <style>
+    @property --vx-angle {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
+    }
+    @keyframes vxSpin { to { --vx-angle: 360deg; } }
+    @keyframes vxBlurRise {
+      0% { opacity: 0; filter: blur(6px); transform: translateY(8px); }
+      100% { opacity: 1; filter: blur(0px); transform: translateY(0); }
+    }
+    @keyframes vxShimmer {
+      0% { transform: translateX(-140%) skewX(-18deg); }
+      100% { transform: translateX(260%) skewX(-18deg); }
+    }
+
+    :root {
+      --accent: #FF453A;
+      --cobalt: #38BDF8;
+      --emerald: #30D158;
+      --bg: #0A0B0F;
+      --card: rgba(18, 20, 28, 0.92);
+      --text: #FFFFFF;
+      --muted: #9499A6;
+      --border: rgba(255, 255, 255, 0.09);
+      --rad-card: 16px;
+      --rad-btn: 999px;
+    }
+    html[data-oled="true"] {
+      --bg: #000000;
+      --card: rgba(8, 9, 12, 0.96);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 360px;
+      background:
+        radial-gradient(circle at 86% -12%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 54%),
+        radial-gradient(circle at 12% 106%, rgba(56, 189, 248, 0.14), transparent 52%),
+        var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      padding: 14px;
+      font-size: 12.5px;
+      animation: vxBlurRise 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: block;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--rad-btn);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #FF453A;
+    }
+    .status-pill.online {
+      color: #D1FAE5;
+      border-color: rgba(48, 209, 88, 0.38);
+      background: rgba(48, 209, 88, 0.08);
+    }
+    .status-pill.online .status-dot {
+      position: relative;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+    .status-pill.online .status-dot::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 1.5px solid var(--emerald);
+      animation: vxExtSonar 1.7s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+    @keyframes vxExtSonar {
+      0% { transform: scale(0.8); opacity: 0.85; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+    @keyframes vxExtPlunge {
+      0%, 100% { transform: translateY(0); }
+      45% { transform: translateY(3.5px); }
+      75% { transform: translateY(-1.5px); }
+    }
+    @keyframes vxExtCheck {
+      0% { stroke-dashoffset: 24; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes vxExtShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      60% { transform: translateX(3px); }
+    }
+    .cta-shimmer.is-launching svg {
+      animation: vxExtPlunge 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+    }
+    .cta-shimmer.is-done {
+      border-color: rgba(48, 209, 88, 0.7) !important;
+      background: linear-gradient(180deg, rgba(48, 209, 88, 0.28), rgba(16, 185, 129, 0.14)), #111815 !important;
+      box-shadow: 0 0 22px rgba(48, 209, 88, 0.35) !important;
+    }
+    .cta-shimmer.is-warn {
+      border-color: rgba(251, 191, 36, 0.65) !important;
+      animation: vxExtShake 0.34s ease;
+    }
+    .ext-check-draw {
+      stroke-dasharray: 24;
+      animation: vxExtCheck 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .mode-btn, .ghost-btn {
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
+    }
+    .mode-btn:active, .ghost-btn:active, .cta-shimmer:active {
+      transform: scale(0.96);
+    }
+
+    .card {
+      position: relative;
+      --mx: 50%;
+      --my: 50%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--rad-card);
+      padding: 12px;
+      margin-bottom: 10px;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(190px circle at var(--mx) var(--my), color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+    }
+    .card:hover::before { opacity: 1; }
+    .card.beam::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      padding: 1px;
+      background: conic-gradient(from var(--vx-angle), transparent 0deg, transparent 275deg, color-mix(in srgb, var(--accent) 85%, #fff) 325deg, rgba(56, 189, 248, 0.85) 350deg, transparent 360deg);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: vxSpin 6s linear infinite;
+      pointer-events: none;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+    .kind-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--rad-btn);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: #BAE6FD;
+    }
+    .tab-url {
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 11px;
+      color: #E4E6EB;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .mode-btn {
+      height: 28px;
+      border-radius: var(--rad-btn);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .mode-btn:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+    .mode-btn.active {
+      background: color-mix(in srgb, var(--accent) 20%, #14161E);
+      border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+      color: #FFFFFF;
+    }
+
+    .cta-shimmer {
+      position: relative;
+      width: 100%;
+      height: 38px;
+      border-radius: var(--rad-btn);
+      border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 26%, transparent), color-mix(in srgb, var(--accent) 12%, transparent)), #14151C;
+      color: #FFF;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+    }
+    .cta-shimmer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 40%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+      transform: translateX(-140%) skewX(-18deg);
+    }
+    .cta-shimmer:hover::after { animation: vxShimmer 0.7s ease forwards; }
+    .cta-shimmer:hover { box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 30%, transparent); }
+    .bridge-msg {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 8px;
+      min-height: 15px;
+      line-height: 1.35;
+    }
+
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ghost-btn {
+      height: 34px;
+      border-radius: var(--rad-btn);
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: #E4E6EB;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .ghost-btn:hover {
+      border-color: rgba(255, 255, 255, 0.2);
+      background: rgba(28, 31, 42, 0.96);
+    }
+
+    .appearance-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .colors { display: flex; gap: 7px; align-items: center; }
+    .swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .swatch.active { border-color: #fff; transform: scale(1.12); }
+    .oled-btn {
+      height: 26px;
+      padding: 0 10px;
+      border-radius: var(--rad-btn);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .oled-btn.active {
+      background: #FFFFFF;
+      color: #07080A;
+      border-color: transparent;
+    }
+
+    .legal-foot {
+      font-size: 10.5px;
+      line-height: 1.45;
+      color: var(--muted);
+      padding: 2px 2px 0;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="head">
+    <div class="brand">
+      <img src="icons/icon48.png" alt="Velox Assistant" class="brand-logo" />
+      <div>
+        <div class="brand-title">Velox Assistant</div>
+        <div class="brand-sub">Yerel Köprü · 127.0.0.1</div>
+      </div>
+    </div>
+    <span class="status-pill" id="giga-pill">
+      <span class="status-dot"></span>
+      <span id="giga-pill-text">Kontrol ediliyor</span>
+    </span>
+  </div>
+
+  <div class="card beam">
+    <div class="card-head">
+      <span class="label">Aktif Sekme Bağlantısı</span>
+      <span class="kind-badge" id="tab-kind-badge">Hazır</span>
+    </div>
+    <div class="tab-url" id="active-tab-url">Aktif sekme bağlantısı bekleniyor...</div>
+
+    <div class="mode-grid" id="mode-grid">
+      <button type="button" class="mode-btn active" data-mode="auto">Otomatik</button>
+      <button type="button" class="mode-btn" data-mode="file">Dosya 16x</button>
+      <button type="button" class="mode-btn" data-mode="mp4">Medya MP4</button>
+      <button type="button" class="mode-btn" data-mode="mp3">Ses MP3</button>
+    </div>
+
+    <button type="button" class="cta-shimmer" id="send-giga-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5" />
+        <path d="M5 19h14" />
+      </svg>
+      <span>GigaLoad Pro'ya Gönder</span>
+    </button>
+    <div class="bridge-msg" id="bridge-msg">Yalnızca yerel 127.0.0.1:47890 portu üzerinden çalışır.</div>
+  </div>
+
+  <div class="actions-row">
+    <a class="ghost-btn" href="http://127.0.0.1:47890" target="_blank" rel="noopener noreferrer">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+        <polyline points="15 3 21 3 21 9" />
+        <line x1="10" y1="14" x2="21" y2="3" />
+      </svg>
+      <span>Kokpiti Aç</span>
+    </a>
+    <button type="button" class="ghost-btn" id="copy-url-btn">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="9" y="9" width="13" height="13" rx="2" />
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+      </svg>
+      <span id="copy-url-label">Linki Kopyala</span>
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="appearance-row">
+      <div class="colors">
+        <button type="button" class="swatch" data-accent="#FF453A" style="background:#FF453A;" aria-label="Velox Crimson"></button>
+        <button type="button" class="swatch" data-accent="#38BDF8" style="background:#38BDF8;" aria-label="Cobalt"></button>
+        <button type="button" class="swatch" data-accent="#30D158" style="background:#30D158;" aria-label="Emerald"></button>
+        <button type="button" class="swatch" data-accent="#A855F7" style="background:#A855F7;" aria-label="Violet"></button>
+        <button type="button" class="swatch" data-accent="#FF9F0A" style="background:#FF9F0A;" aria-label="Amber"></button>
+      </div>
+      <button type="button" class="oled-btn" id="oled-toggle">Saf Siyah</button>
+    </div>
+  </div>
+
+  <div class="legal-foot">
+    Sıfır telemetri · Yalnızca yerel 127.0.0.1 köprüsü. Yalnızca indirme yetkiniz olan açık lisanslı içerikler için kullanın. Bağımsız Apache-2.0 projesi.
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

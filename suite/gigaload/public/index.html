@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GigaLoad Pro — Çok Parçalı İndirme Kokpiti</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="velox-obsidian.css" />
+</head>
+<body>
+  <!-- Ambilight & İmleç Aurası -->
+  <div class="ambient-stage" aria-hidden="true">
+    <div class="ambient-orb orb-ruby"></div>
+    <div class="ambient-orb orb-cyan"></div>
+    <div class="ambient-orb orb-deep"></div>
+    <div class="ambient-grid"></div>
+    <div id="cursorGlow" class="cursor-glow"></div>
+  </div>
+
+  <!-- Ana Kokpit İskelesi -->
+  <div class="cockpit-shell">
+    <!-- Sol Menü: Komuta İskelesi -->
+    <aside class="command-dock glass-panel" aria-label="Ana gezinme">
+      <div class="brand-block">
+        <div class="brand-emblem" aria-hidden="true">
+          <img src="gigaload-logo.png" alt="GigaLoad Pro" style="width:36px;height:36px;border-radius:10px;display:block;object-fit:cover;" />
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">GigaLoad Pro</h1>
+          <p class="brand-subtitle">Velox Suite · Çok Parçalı Motor</p>
+        </div>
+      </div>
+
+      <nav class="dock-nav" id="dockNav">
+        <button type="button" class="nav-item active" data-tab="all">
+          <span class="nav-left">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" />
+            </svg>
+            <span>Tümü</span>
+          </span>
+          <span class="nav-badge" id="badgeAll">0</span>
+        </button>
+
+        <button type="button" class="nav-item" data-tab="active">
+          <span class="nav-left">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" />
+            </svg>
+            <span>Aktif</span>
+          </span>
+          <span class="nav-badge badge-cyan" id="badgeActive">0</span>
+        </button>
+
+        <button type="button" class="nav-item" data-tab="waiting">
+          <span class="nav-left">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+            <span>Sırada</span>
+          </span>
+          <span class="nav-badge" id="badgeWaiting">0</span>
+        </button>
+
+        <button type="button" class="nav-item" data-tab="completed">
+          <span class="nav-left">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+            <span>Tamamlananlar</span>
+          </span>
+          <span class="nav-badge" id="badgeCompleted">0</span>
+        </button>
+
+        <button type="button" class="nav-item" data-tab="media">
+          <span class="nav-left">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2.5" y="4.5" width="19" height="15" rx="3" />
+              <path d="m10 9 5 3-5 3V9z" />
+            </svg>
+            <span>Video / Medya</span>
+          </span>
+          <span class="nav-badge" id="badgeMedia">0</span>
+        </button>
+
+        <button type="button" class="nav-item" data-tab="settings">
+          <span class="nav-left">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+            <span>Ayarlar</span>
+          </span>
+          <span class="nav-dot" aria-hidden="true"></span>
+        </button>
+      </nav>
+
+      <!-- Alt Bilgi & Motor Durum Kartı -->
+      <div class="dock-footer">
+        <div class="engine-status-card">
+          <div class="status-row">
+            <span class="status-indicator" id="engineStatusDot"></span>
+            <span class="status-label" id="engineStatusText">Bağlanıyor...</span>
+          </div>
+          <div class="queue-meta">
+            <div class="queue-pill">
+              <span>Akıllı Kuyruk</span>
+              <strong id="queueModeLabel" class="mono">Hazır</strong>
+            </div>
+            <div class="queue-pill">
+              <span>Paralel Kanal</span>
+              <strong id="parallelChannelsLabel" class="mono">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn-chrome-guide" id="btnOpenChromeGuide">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="3.5" />
+            <path d="M12 8.5h8.2M8.9 13.7 4.8 6.6M15.1 13.7l-4.1 7.1" />
+          </svg>
+          <span>Tarayıcı Eklenti Kurulumu</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Sağ Ana Kokpit Alanı -->
+    <main class="main-stage">
+      <!-- Üst Komuta Barı: Telemetri + Hızlı Aksiyonlar -->
+      <header class="top-command-bar">
+        <section class="telemetry-card glass-panel" aria-label="Canlı hız grafiği">
+          <div class="telemetry-header">
+            <div class="speed-readout">
+              <div class="speed-eyebrow">
+                <span class="live-pulse"></span>
+                <span>Anlık İndirme Hızı</span>
+              </div>
+              <div class="speed-values">
+                <span class="speed-primary mono" id="speedMB">0.0</span>
+                <span class="speed-unit">MB/sn</span>
+                <span class="speed-divider">/</span>
+                <span class="speed-secondary mono" id="speedMbps">0.0 Mbps</span>
+              </div>
+            </div>
+
+            <div class="fiber-utilization">
+              <div class="fiber-labels">
+                <span>Hat Kullanımı</span>
+                <span class="mono" id="fiberPercent">%0.0</span>
+              </div>
+              <div class="fiber-track">
+                <div class="fiber-fill" id="fiberFill"></div>
+              </div>
+              <div class="fiber-sub mono" id="fiberSubtext">Otomatik Ölçek</div>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <canvas id="speedChart"></canvas>
+            <div class="chart-legend">
+              <span>Son 60 sn</span>
+              <span class="mono" id="peakSpeedLabel">Zirve: 0.0 MB/sn</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="actions-panel glass-panel" aria-label="Hızlı komutlar">
+          <div class="actions-primary-grid">
+            <button type="button" class="action-btn action-primary" id="btnNewDownload">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span>Yeni İndirme</span>
+            </button>
+
+            <button type="button" class="action-btn" id="btnBatchLinks">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+              </svg>
+              <span>Toplu Link</span>
+            </button>
+
+            <button type="button" class="action-btn" id="btnVideoDownload">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.5" y="4.5" width="19" height="15" rx="3" />
+                <path d="m10 9 5 3-5 3V9z" />
+              </svg>
+              <span>Video İndir</span>
+            </button>
+
+            <button type="button" class="action-btn action-game" id="btnGameMode" aria-pressed="false">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+              <span class="game-btn-text">
+                <strong>Oyun Modu</strong>
+                <small id="gameModeSub">Kapalı · Tam Hız</small>
+              </span>
+            </button>
+          </div>
+
+          <div class="actions-secondary-row">
+            <button type="button" class="sub-action-btn" id="btnPauseAll">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="6" y="4" width="4" height="16" rx="1" />
+                <rect x="14" y="4" width="4" height="16" rx="1" />
+              </svg>
+              <span>Tümünü Duraklat</span>
+            </button>
+            <button type="button" class="sub-action-btn" id="btnResumeAll">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m6 4 14 8-14 8V4z" />
+              </svg>
+              <span>Tümünü Devam Ettir</span>
+            </button>
+            <select id="afterCompleteSelect" class="sub-action-btn" style="background: rgba(255,255,255,0.05); color: inherit; cursor: pointer;" title="Tüm indirmeler bitince yapılacak işlem">
+              <option value="none" style="background:#12091c;">Bitince: İşlem Yok</option>
+              <option value="shutdown" style="background:#12091c;">Bitince: PC'yi Kapat</option>
+              <option value="sleep" style="background:#12091c;">Bitince: Uyku Modu</option>
+            </select>
+          </div>
+        </section>
+      </header>
+
+      <!-- Liste Araç Çubuğu -->
+      <section class="view-toolbar glass-panel" id="viewToolbar">
+        <div class="toolbar-title-group">
+          <h2 class="view-heading" id="viewHeading">Tüm İndirmeler</h2>
+          <span class="view-count mono" id="viewCount">0 öğe</span>
+        </div>
+
+        <div class="toolbar-controls">
+          <div class="search-box" id="searchBoxWrap">
+            <svg class="icon search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input type="search" id="searchInput" placeholder="Dosya adına göre ara..." autocomplete="off" />
+          </div>
+
+          <button type="button" class="btn-danger-ghost hidden" id="btnPurgeCompleted">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+            </svg>
+            <span>Tamamlananları Temizle</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Dinamik İçerik Sahnesi: İndirme Listesi -->
+      <section class="downloads-stage" id="downloadsStage" aria-live="polite">
+        <div id="downloadList" class="download-list"></div>
+        <div id="emptyState" class="empty-state glass-panel hidden">
+          <div class="empty-icon">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6" y="10" width="36" height="28" rx="6" />
+              <path d="M24 17v12m0 0-4-4m4 4 4-4" />
+            </svg>
+          </div>
+          <h3 id="emptyTitle">Henüz indirme bulunmuyor</h3>
+          <p id="emptyDesc">Yeni bir dosya bağlantısı ekleyerek veya Velox Assistant eklentisiyle yakalayarak çok parçalı tam hızda indirmeye başlayabilirsiniz.</p>
+          <button type="button" class="action-btn action-primary" id="btnEmptyAdd">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span>İlk İndirmeyi Başlat</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Ayarlar Sahnesi -->
+      <section class="settings-stage hidden" id="settingsStage">
+        <form id="settingsForm" class="settings-grid">
+          <div class="glass-panel setting-card">
+            <div class="setting-card-head">
+              <h3>Klasör ve Dosya Düzeni</h3>
+              <p>İndirilen dosyaların kaydedileceği konum ve otomatik düzen kuralları.</p>
+            </div>
+
+            <div class="field-group">
+              <label for="setDownloadDir">İndirme Klasörü</label>
+              <input type="text" id="setDownloadDir" name="downloadDir" class="text-input mono" placeholder="%USERPROFILE%\Downloads" />
+            </div>
+
+            <div class="toggle-row">
+              <div>
+                <strong>Otomatik Kategori Klasörleme</strong>
+                <span>Dosyaları türüne göre (Video, Oyun, Arşiv, Belge) alt klasörlere ayırır.</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="setAutoCategorize" name="autoCategorize" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-row">
+              <div>
+                <strong>İndirme Bitince Otomatik Arşiv Çıkarma (.rar / .zip / .7z)</strong>
+                <span>Tamamlanan arşivleri otomatik olarak kendi adında klasöre çıkarır.</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="setAutoExtractZip" name="autoExtractZip" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-row">
+              <div>
+                <strong>Ayıkladıktan Sonra Arşiv Dosyasını Sil</strong>
+                <span>Klasöre çıkarma başarıyla bitince .rar / .zip / .7z dosyasını diskten temizler.</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="setAutoDeleteArchive" name="autoDeleteArchive" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="glass-panel setting-card">
+            <div class="setting-card-head">
+              <h3>Hız, Parça ve Kuyruk Motoru</h3>
+              <p>İnternet hattınızı verimli kullanmak için bağlantı ve hız sınırları.</p>
+            </div>
+
+            <div class="toggle-row">
+              <div>
+                <strong>Akıllı Kuyruk Dengeleyici</strong>
+                <span>Aynı anda çalışan indirmeleri bant genişliğine göre akıllıca dengeler.</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="setSmartQueue" name="smartQueue" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="field-row-2">
+              <div class="field-group">
+                <label for="setGameModeLimit">Oyun Modu Hız Limiti (MB/sn)</label>
+                <input type="number" id="setGameModeLimit" name="gameModeLimitMB" class="text-input mono" min="1" max="1000" step="0.5" placeholder="12" />
+              </div>
+
+              <div class="field-group">
+                <label for="setGlobalLimit">Genel Hız Limiti (MB/sn, 0 = Sınırsız)</label>
+                <input type="number" id="setGlobalLimit" name="globalSpeedLimitMB" class="text-input mono" min="0" max="1000" step="1" placeholder="0" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="setLineSpeedMbps">Hat Hızı Referansı (Mbps, 0 = Otomatik)</label>
+              <input type="number" id="setLineSpeedMbps" name="lineSpeedMbps" class="text-input mono" min="0" max="10000" step="10" placeholder="100" />
+            </div>
+
+            <div class="field-group">
+              <label>Dosya Başı Parça Sayısı</label>
+              <div class="segmented-control" id="splitSelector">
+                <button type="button" class="seg-btn" data-splits="8">8 Parça</button>
+                <button type="button" class="seg-btn active" data-splits="16">16 Parça</button>
+                <button type="button" class="seg-btn" data-splits="32">32 Parça</button>
+              </div>
+              <input type="hidden" id="setSplitCount" name="splitCount" value="16" />
+            </div>
+
+            <div class="settings-actions">
+              <span class="settings-dirty-note hidden" id="settingsDirtyNote">Kaydedilmemiş değişiklikler var</span>
+              <button type="submit" class="action-btn action-primary" id="btnSaveSettings">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                  <path d="M17 21v-8H7v8M7 3v5h8" />
+                </svg>
+                <span>Ayarları Kaydet</span>
+              </button>
+            </div>
+          </div>
+          <div class="glass-panel setting-card" style="grid-column: 1 / -1;">
+            <div class="setting-card-head">
+              <h3>Yasal, Gizlilik &amp; Telif Bildirimi</h3>
+              <p>Apache-2.0 · Sıfır Telemetri · Tüm bağlantılar yalnızca yerel 127.0.0.1 üzerinden işlenir. Yalnızca indirme yetkisine sahip olduğunuz, açık lisanslı veya kişisel arşiv kapsamındaki bağlantılar için kullanın; DRM korumalı akışları aşmaz.</p>
+            </div>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Katmanı -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card glass-panel" id="modalCard">
+      <div class="modal-header">
+        <h3 id="modalTitle">İşlem</h3>
+        <button type="button" class="icon-close" id="btnCloseModal" aria-label="Kapat">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Bildirim Alanı -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

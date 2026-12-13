@@ -716,9 +716,12 @@ fn init_webview_env_with_profile(state_rc: Rc<RefCell<AppState>>, profile_name: 
 
     let opts = webview2_com::CoreWebView2EnvironmentOptions::default();
     unsafe {
-        opts.set_additional_browser_arguments(
-            "--disable-background-timer-throttling --disable-renderer-backgrounding --ignore-gpu-blocklist --enable-gpu-rasterization".to_string(),
-        );
+        let args = if cfg!(feature = "local_personal") {
+            "--disable-background-timer-throttling --disable-renderer-backgrounding --ignore-gpu-blocklist --enable-gpu-rasterization --disable-web-security"
+        } else {
+            "--disable-background-timer-throttling --disable-renderer-backgrounding --ignore-gpu-blocklist --enable-gpu-rasterization"
+        };
+        opts.set_additional_browser_arguments(args.to_string());
     }
     let opts_iface: ICoreWebView2EnvironmentOptions = opts.into();
 
@@ -2897,7 +2900,8 @@ fn push_ui_state(state_rc: &Rc<RefCell<AppState>>) {
         "nightLight": st.settings.night_light,
         "lightTheme": st.settings.light_theme,
         "heliumHardening": st.settings.helium_hardening,
-        "streamerMode": st.settings.streamer_mode,
+        "localPersonal": cfg!(feature = "local_personal"),
+        "streamerMode": if cfg!(feature = "local_personal") { false } else { st.settings.streamer_mode },
         "streamerAutoShield": st.settings.streamer_auto_shield,
         "streamerBlurDom": st.settings.streamer_blur_dom,
         "streamerForceHide": st.streamer_force_hide,

@@ -1251,9 +1251,42 @@
     if (w1) w1.classList.toggle('hidden', hasTab);
     if (w2) w2.classList.toggle('hidden', hasTab);
 
+    if (st.localPersonal) {
+      document.documentElement.classList.add('vx-local-personal');
+      ['btn-streamer-pill-top', 'btn-streamer-top', 'btn-streamer-hide-top', 'vx-mod-streamer', 'btn-streamer-dock'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+      const sSet = document.getElementById('btn-streamer-set');
+      if (sSet) {
+        const grp = sSet.closest('.set-group');
+        if (grp) {
+          if (grp.previousElementSibling && grp.previousElementSibling.classList.contains('set-group-label')) {
+            grp.previousElementSibling.style.display = 'none';
+          }
+          grp.style.display = 'none';
+        }
+      }
+      document.querySelectorAll('.vx-home-pill-btn').forEach(btn => {
+        if ((btn.textContent || '').includes('Yayıncı')) btn.style.display = 'none';
+      });
+    }
+
     if (!onboardingAutoShown && st.onboardingDone === false && currentMode !== 'dockside' && currentMode !== 'aipopup') {
       onboardingAutoShown = true;
-      if (window.gxAutoRevealFirstRun) window.gxAutoRevealFirstRun(st);
+      let permAck = false;
+      let zenIntroDone = false;
+      try {
+        permAck = localStorage.getItem(PERM_ACK_KEY) === '1';
+        zenIntroDone = localStorage.getItem('velox_zen_intro_done_v1') === '1';
+      } catch (e) {}
+      if (!zenIntroDone && typeof window.vxOpenZenIntro === 'function') {
+        window.vxOpenZenIntro(false);
+      } else if (!permAck && typeof openPermissionsModal === 'function') {
+        openPermissionsModal(false);
+      } else if (window.gxAutoRevealFirstRun) {
+        window.gxAutoRevealFirstRun(st);
+      }
     }
     const aiTopBtn = document.getElementById('btn-ai-top');
     if (aiTopBtn && typeof st.aiOpen === 'boolean') {
@@ -2476,21 +2509,7 @@
     pingGigaLoadTop();
     setInterval(pingGigaLoadTop, 12000);
 
-    let permAck = false;
-    let zenIntroDone = false;
-    try {
-      permAck = localStorage.getItem(PERM_ACK_KEY) === '1';
-      zenIntroDone = localStorage.getItem('velox_zen_intro_done_v1') === '1';
-    } catch (e) {}
-    if (!permAck && currentMode !== 'aipopup' && currentMode !== 'dockside') {
-      setTimeout(() => {
-        if (!zenIntroDone && typeof window.vxOpenZenIntro === 'function') {
-          window.vxOpenZenIntro(false);
-        } else {
-          openPermissionsModal(false);
-        }
-      }, 140);
-    }
+    // İlk açılış Zen/İzin modalı artık yalnızca st.onboardingDone === false ise renderState içinde açılır (mevcut kullanıcının oturumunu/ayarlarını bölmez).
 
     // 7. Canlı Atmosfer Seçici + Hoş Geldin Aurora Parçacık Canvas + Ripple
     function setVeloxAccent(name) {

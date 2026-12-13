@@ -175,7 +175,8 @@ pub fn app_dir() -> PathBuf {
 pub fn load_settings(base: &Path) -> AppSettings {
     let path = base.join("ayarlar.json");
     if let Ok(raw) = fs::read_to_string(&path) {
-        if let Ok(cfg) = serde_json::from_str::<AppSettings>(&raw) {
+        let clean = raw.trim_start_matches('\u{feff}');
+        if let Ok(cfg) = serde_json::from_str::<AppSettings>(clean) {
             return cfg;
         }
     }

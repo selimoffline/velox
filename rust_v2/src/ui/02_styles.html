@@ -8393,16 +8393,16 @@
     width: min(350px, 100%);
   }
   .vx-zen-app-win {
-    width: 316px;
+    width: 448px;
     max-width: 100%;
     background: #17181b;
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 16px;
-    padding: 14px 16px 16px;
+    padding: 14px 16px 14px;
     box-shadow: 0 22px 54px rgba(0, 0, 0, 0.35);
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
     animation: vxZenCardIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   .vx-zen-color-card[data-preview-light="true"] .vx-zen-app-win {
@@ -8415,8 +8415,12 @@
   .vx-zen-color-card[data-preview-light="true"] .vx-zen-win-dots span { background: #e2e4e9; }
   .vx-zen-app-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 2px 4px 2px 2px;
+    scrollbar-width: thin;
   }
   .vx-zen-app-tile {
     position: relative;

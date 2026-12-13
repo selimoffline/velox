@@ -1252,6 +1252,13 @@
     if (w2) w2.classList.toggle('hidden', hasTab);
 
     if (st.localPersonal) {
+      window.__VELOX_LOCAL_PERSONAL__ = true;
+      try {
+        localStorage.setItem(PERM_ACK_KEY, '1');
+        localStorage.setItem('velox_zen_intro_done_v1', '1');
+      } catch (e) {}
+      const pm = document.getElementById('permissions-consent-modal');
+      if (pm) pm.classList.add('hidden');
       document.documentElement.classList.add('vx-local-personal');
       ['btn-streamer-pill-top', 'btn-streamer-top', 'btn-streamer-hide-top', 'vx-mod-streamer', 'btn-streamer-dock'].forEach(id => {
         const el = document.getElementById(id);
@@ -1272,7 +1279,7 @@
       });
     }
 
-    if (!onboardingAutoShown && st.onboardingDone === false && currentMode !== 'dockside' && currentMode !== 'aipopup') {
+    if (!st.localPersonal && !onboardingAutoShown && st.onboardingDone === false && currentMode !== 'dockside' && currentMode !== 'aipopup') {
       onboardingAutoShown = true;
       let permAck = false;
       let zenIntroDone = false;
@@ -2315,6 +2322,7 @@
     };
 
     function openPermissionsModal(fromSettings) {
+      if (window.__VELOX_LOCAL_PERSONAL__ && !fromSettings) return;
       const m = document.getElementById('permissions-consent-modal');
       if (!m) return;
       const prefs = getPermissionsPrefs();

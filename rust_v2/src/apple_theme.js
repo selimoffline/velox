@@ -6,7 +6,53 @@
     var host = (location.hostname || '').toLowerCase();
     var isYT = host.includes('youtube.com') || host === 'youtu.be';
     var isKick = host.includes('kick.com');
-    if (!isYT && !isKick) return;
+
+    var GLOBAL_CSS = [
+        '@keyframes macPopIn {',
+        '  0% { opacity: 0; transform: scale(0.96) translateY(-4px); }',
+        '  100% { opacity: 1; transform: scale(1) translateY(0); }',
+        '}',
+        'html.kickyt-apple-global, html.kickyt-apple-global body {',
+        '  -webkit-font-smoothing: antialiased;',
+        '  text-rendering: optimizeLegibility;',
+        '}',
+        'html.kickyt-apple-global ::-webkit-scrollbar { width: 6px; height: 6px; }',
+        'html.kickyt-apple-global ::-webkit-scrollbar-track { background: transparent; }',
+        'html.kickyt-apple-global ::-webkit-scrollbar-thumb { background: rgba(128,128,138,0.34); border-radius: 999px; }',
+        'html.kickyt-apple-global ::-webkit-scrollbar-thumb:hover { background: rgba(128,128,138,0.56); }',
+        'html.kickyt-apple-global input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,',
+        'html.kickyt-apple-global textarea:focus,',
+        'html.kickyt-apple-global select:focus {',
+        '  outline: none !important;',
+        '  box-shadow: 0 0 0 3px rgba(10,132,255,0.28) !important;',
+        '  transition: box-shadow 0.16s ease, border-color 0.16s ease !important;',
+        '}',
+        'html.kickyt-apple-global dialog,',
+        'html.kickyt-apple-global [role="dialog"],',
+        'html.kickyt-apple-global [role="menu"],',
+        'html.kickyt-apple-global [role="listbox"] {',
+        '  backdrop-filter: saturate(180%) blur(18px) !important;',
+        '  -webkit-backdrop-filter: saturate(180%) blur(18px) !important;',
+        '  border-radius: 14px !important;',
+        '  animation: macPopIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);',
+        '}',
+        'html.kickyt-apple-global header,',
+        'html.kickyt-apple-global nav {',
+        '  backdrop-filter: saturate(160%) blur(14px);',
+        '  -webkit-backdrop-filter: saturate(160%) blur(14px);',
+        '}',
+        'html.kickyt-apple-global video {',
+        '  border-radius: 12px;',
+        '}',
+        'html.kickyt-apple-global button,',
+        'html.kickyt-apple-global [role="button"] {',
+        '  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease;',
+        '}',
+        'html.kickyt-apple-global button:active,',
+        'html.kickyt-apple-global [role="button"]:active {',
+        '  transform: scale(0.98);',
+        '}'
+    ].join('\n');
 
     var CSS = [
         /* ===== MACOS SEQUOIA GENEL TEMEL & SF PRO TİPOGRAFİ ===== */
@@ -354,22 +400,33 @@
         if (!root) return;
         var cfg = window.__KICKYT_CFG__ || {};
         var isLight = !!cfg.lightTheme;
-        var wantAppleDark = !!enabled && !isLight;
+        var wantGlobal = !!enabled;
+        var wantMediaDark = !!enabled && !isLight && (isYT || isKick);
+
+        var stGlobal = document.getElementById('kickyt-apple-global-style');
+        if (wantGlobal && !stGlobal) {
+            stGlobal = document.createElement('style');
+            stGlobal.id = 'kickyt-apple-global-style';
+            stGlobal.textContent = GLOBAL_CSS;
+            (document.head || root).appendChild(stGlobal);
+        }
+        root.classList.toggle('kickyt-apple-global', wantGlobal);
+
         var st = document.getElementById('kickyt-apple-style');
-        if (wantAppleDark && !st) {
+        if (wantMediaDark && !st) {
             st = document.createElement('style');
             st.id = 'kickyt-apple-style';
             st.textContent = CSS;
             (document.head || root).appendChild(st);
         }
-        root.classList.toggle('kickyt-apple', wantAppleDark);
+        root.classList.toggle('kickyt-apple', wantMediaDark);
         if (isYT) {
             if (isLight) {
                 root.removeAttribute('dark');
                 root.style.colorScheme = 'light';
                 var fd = document.getElementById('__vx_force_dark_style');
                 if (fd) fd.remove();
-            } else if (wantAppleDark) {
+            } else if (wantMediaDark) {
                 root.setAttribute('dark', '');
                 root.style.colorScheme = 'dark';
             }
@@ -382,7 +439,7 @@
         cfg.lightTheme = !!isLight;
         applyAppleStyle(cfg.apple !== false);
     };
-    var enabled = (window.__KICKYT_CFG__ && window.__KICKYT_CFG__.apple !== false && !window.__KICKYT_CFG__.lightTheme);
+    var enabled = !(window.__KICKYT_CFG__ && window.__KICKYT_CFG__.apple === false);
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', function () { applyAppleStyle(enabled); });
     } else {

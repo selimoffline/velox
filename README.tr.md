@@ -35,7 +35,7 @@ Velox, antivirüslerin zararlı yazılım olarak algılayabileceği şifre/verit
 
 ## Doğrulanabilir Güvenlik & SHA-256
 Resmî sürümler GitHub Actions [`.github/workflows/release.yml`](.github/workflows/release.yml) üzerinden açık kaynak koddan otomatik derlenir:
-- **Güncel `Velox.exe` (`2,384,619` byte / `2.27 MB`) SHA-256:** `09D98FAFC1B274B7E17642EB3172BF3D8A2F6D6C6BB19AB45C0B2DD4672D8827` ([VirusTotal Raporu](https://www.virustotal.com/gui/file/09d98fafc1b274b7e17642eb3172bf3d8a2f6d6c6bb19ab45c0b2dd4672d8827))
+- **Güncel `Velox.exe` (`2,320,896` byte / `2.21 MB`) SHA-256:** `C799704FD8F717A32E866A82A05AD8781428BB7A04A3B7609A2F2ED7E9AB286F` ([VirusTotal Raporu](https://www.virustotal.com/gui/file/c799704fd8f717a32e866a82a05ad8781428bb7a04a3b7609a2f2ed7e9ab286f))
 - **Güncel `Velox-Suite.exe` (`1,068,649` byte / `1.02 MB`) SHA-256:** `6D1A42A6738AD06F3EFF21E4A1FE0A13DCA03033BB8812CB79BA6499F16BC459`
 - **PowerShell Bütünlük Kontrolü:** `Get-FileHash .\Velox.exe -Algorithm SHA256` ve `Get-FileHash .\Velox-Suite.exe -Algorithm SHA256`
 

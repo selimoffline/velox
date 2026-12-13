@@ -1,16 +1,17 @@
 # Force GitHub Linguist to recognize Velox as 100% Rust
-*.html linguist-vendored
-*.htm linguist-vendored
-*.js linguist-vendored
-*.css linguist-vendored
-*.bat linguist-vendored
-*.ps1 linguist-vendored
-*.java linguist-vendored
-*.xml linguist-vendored
-docs/** linguist-documentation
-suite/** linguist-vendored
-extensions/** linguist-vendored
-themes/** linguist-vendored
-tasarim_secimi/** linguist-vendored
-android_drop/** linguist-vendored
-rust_v2/src/ui/** linguist-vendored
+*.rs linguist-detectable=true
+*.html linguist-detectable=false
+*.htm linguist-detectable=false
+*.js linguist-detectable=false
+*.css linguist-detectable=false
+*.bat linguist-detectable=false
+*.ps1 linguist-detectable=false
+*.java linguist-detectable=false
+*.xml linguist-detectable=false
+docs/** linguist-documentation linguist-detectable=false
+suite/** linguist-vendored linguist-detectable=false
+extensions/** linguist-vendored linguist-detectable=false
+themes/** linguist-vendored linguist-detectable=false
+tasarim_secimi/** linguist-vendored linguist-detectable=false
+android_drop/** linguist-vendored linguist-detectable=false
+rust_v2/src/ui/** linguist-vendored linguist-detectable=false

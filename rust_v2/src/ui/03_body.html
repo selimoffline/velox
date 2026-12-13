@@ -14,6 +14,9 @@
       <div id="brand-tabs-top" class="brand-tabs no-drag" data-slot="tabs">
         <button class="site-btn kick" data-tab="kick" onclick="sendCmd({cmd:'switch_tab', id:'kick'})"><span class="dot kick"></span>KICK</button>
         <button class="site-btn yt" data-tab="yt" onclick="sendCmd({cmd:'switch_tab', id:'yt'})"><span class="dot yt"></span>YouTube</button>
+        <button class="site-btn lumni" data-tab="lumni" data-local-personal="1" style="display:none;" onclick="sendCmd({cmd:'switch_tab', id:'lumni'})"><span class="dot" style="background:#ff8a4c;box-shadow:0 0 8px #ff8a4c;"></span>LUMNI</button>
+        <button class="site-btn trt" data-tab="trt" data-local-personal="1" style="display:none;" onclick="sendCmd({cmd:'switch_tab', id:'trt'})"><span class="dot" style="background:#e50914;box-shadow:0 0 8px #e50914;"></span>TRT 1</button>
+        <button class="site-btn now" data-tab="now" data-local-personal="1" style="display:none;" onclick="sendCmd({cmd:'switch_tab', id:'now'})"><span class="dot" style="background:#f59e0b;box-shadow:0 0 8px #f59e0b;"></span>NOW</button>
         <span id="custom-tabs-top" style="display:inline-flex;align-items:center;gap:2px;"></span>
         <span id="bg-tabs-top" style="display:inline-flex;align-items:center;gap:2px;"></span>
         <button class="add-tab-btn" title="Kalıcı Site Sabitle" onclick="openSiteModal()">+</button>
@@ -317,6 +320,9 @@
         <div class="vx-arc-dock" id="welcome-cards">
           <button class="w-card" onclick="sendCmd({cmd:'switch_tab', id:'kick'})"><span class="w-dot" style="background:#30d158;box-shadow:0 0 10px #30d158;"></span>KICK</button>
           <button class="w-card" onclick="sendCmd({cmd:'switch_tab', id:'yt'})"><span class="w-dot" style="background:#ff453a;box-shadow:0 0 10px #ff453a;"></span>YouTube</button>
+          <button class="w-card" data-local-personal="1" style="display:none;" onclick="sendCmd({cmd:'switch_tab', id:'lumni'})"><span class="w-dot" style="background:#ff8a4c;box-shadow:0 0 10px #ff8a4c;"></span>LUMNI</button>
+          <button class="w-card" data-local-personal="1" style="display:none;" onclick="sendCmd({cmd:'switch_tab', id:'trt'})"><span class="w-dot" style="background:#e50914;box-shadow:0 0 10px #e50914;"></span>TRT 1</button>
+          <button class="w-card" data-local-personal="1" style="display:none;" onclick="sendCmd({cmd:'switch_tab', id:'now'})"><span class="w-dot" style="background:#f59e0b;box-shadow:0 0 10px #f59e0b;"></span>NOW</button>
           <span id="custom-cards-welcome" style="display:contents;"></span>
           <button class="w-card w-card-add" onclick="openPacksModal()"><span class="vx-ico-slot" data-vx-icon="workspaceCube"></span><span>Paket Vitrini</span></button>
           <button class="w-card w-card-add" onclick="openSiteModal()"><span style="font-size:17px;line-height:1;">+</span><span>Site Ekle</span></button>

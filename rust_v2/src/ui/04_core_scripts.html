@@ -1260,6 +1260,9 @@
       const pm = document.getElementById('permissions-consent-modal');
       if (pm) pm.classList.add('hidden');
       document.documentElement.classList.add('vx-local-personal');
+      document.querySelectorAll('[data-local-personal="1"]').forEach(el => {
+        el.style.display = 'inline-flex';
+      });
       ['btn-streamer-pill-top', 'btn-streamer-top', 'btn-streamer-hide-top', 'vx-mod-streamer', 'btn-streamer-dock'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.style.display = 'none';

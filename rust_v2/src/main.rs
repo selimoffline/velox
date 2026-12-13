@@ -30,7 +30,8 @@ use webview2_com::Microsoft::Web::WebView2::Win32::{
     CreateCoreWebView2EnvironmentWithOptions, ICoreWebView2, ICoreWebView2Controller,
     ICoreWebView2Environment, ICoreWebView2EnvironmentOptions, ICoreWebView2_2, ICoreWebView2_3,
     ICoreWebView2_8, ICoreWebView2_13, ICoreWebView2_19,
-    COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_PNG, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW,
+    COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_PNG,
+    COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW,
     COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL, COREWEBVIEW2_PREFERRED_COLOR_SCHEME_DARK,
     COREWEBVIEW2_PREFERRED_COLOR_SCHEME_LIGHT,
 };
@@ -400,6 +401,48 @@ fn main() {
     );
 
     let mut tab_order = vec!["kick".to_string(), "yt".to_string()];
+    #[cfg(feature = "local_personal")]
+    {
+        tabs.insert(
+            "lumni".to_string(),
+            TabState {
+                id: "lumni".to_string(),
+                url: "https://app.lumni.live/".to_string(),
+                is_initialized: false,
+                is_initializing: false,
+                is_navigating: false,
+                controller: None,
+                webview: None,
+            },
+        );
+        tabs.insert(
+            "trt".to_string(),
+            TabState {
+                id: "trt".to_string(),
+                url: "https://trt1.turbo.local/trt1_dlss_player.html".to_string(),
+                is_initialized: false,
+                is_initializing: false,
+                is_navigating: false,
+                controller: None,
+                webview: None,
+            },
+        );
+        tabs.insert(
+            "now".to_string(),
+            TabState {
+                id: "now".to_string(),
+                url: "https://nowtv.turbo.local/nowtv_dlss_player.html".to_string(),
+                is_initialized: false,
+                is_initializing: false,
+                is_navigating: false,
+                controller: None,
+                webview: None,
+            },
+        );
+        tab_order.push("lumni".to_string());
+        tab_order.push("trt".to_string());
+        tab_order.push("now".to_string());
+    }
     for cs in &settings.custom_sites {
         tabs.insert(
             cs.id.clone(),
@@ -1108,21 +1151,41 @@ unsafe fn configure_tab_webview(
         let _ = settings.SetAreHostObjectsAllowed(false);
     }
 
-    let (cfg_json, turbo_js, local_js) = {
-        let st = state_rc.borrow();
-        let c = build_prefs_json(&st.settings);
-        let addons = if st.settings.local_addons_enabled {
-            load_local_addons_script(&st.base_dir)
-        } else {
-            String::new()
+    #[cfg(feature = "local_personal")]
+    {
+        let scripts_dir = state_rc.borrow().base_dir.join("scripts");
+        if let Ok(wv3) = wv.cast::<ICoreWebView2_3>() {
+            let scripts_h = HSTRING::from(scripts_dir.to_string_lossy().as_ref());
+            let _ = wv3.SetVirtualHostNameToFolderMapping(
+                w!("trt1.turbo.local"),
+                &scripts_h,
+                webview2_com::Microsoft::Web::WebView2::Win32::COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_ALLOW,
+            );
+            let _ = wv3.SetVirtualHostNameToFolderMapping(
+                w!("nowtv.turbo.local"),
+                &scripts_h,
+                webview2_com::Microsoft::Web::WebView2::Win32::COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_ALLOW,
+            );
+        }
+    }
+
+    if !(cfg!(feature = "local_personal") && (tab_id == "trt" || tab_id == "now")) {
+        let (cfg_json, turbo_js, local_js) = {
+            let st = state_rc.borrow();
+            let c = build_prefs_json(&st.settings);
+            let addons = if st.settings.local_addons_enabled {
+                load_local_addons_script(&st.base_dir)
+            } else {
+                String::new()
+            };
+            (c, st.turbo_js.clone(), addons)
         };
-        (c, st.turbo_js.clone(), addons)
-    };
-    let combined = format!(
-        "window.__KICKYT_CFG__ = {cfg_json};\n{turbo_js}\n{APPLE_THEME_JS}\n{TAB_HELPER_JS}\n{local_js}"
-    );
-    let script_h = HSTRING::from(combined);
-    let _ = wv.AddScriptToExecuteOnDocumentCreated(&script_h, None);
+        let combined = format!(
+            "window.__KICKYT_CFG__ = {cfg_json};\n{turbo_js}\n{APPLE_THEME_JS}\n{TAB_HELPER_JS}\n{local_js}"
+        );
+        let script_h = HSTRING::from(combined);
+        let _ = wv.AddScriptToExecuteOnDocumentCreated(&script_h, None);
+    }
 
     let st_src = state_rc.clone();
     let tid_src = tab_id.to_string();

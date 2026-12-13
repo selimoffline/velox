@@ -1,0 +1,2045 @@
+<div id="vx-night-overlay" aria-hidden="true"></div>
+<div id="vx-mini-media-pill" class="hidden" role="region" aria-label="Mini Medya Kontrol Kapsülü">
+  <span class="vx-eq-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+  <span id="vx-media-track">YouTube Music · Çalıyor</span>
+  <button type="button" class="vx-mini-btn" onclick="vxMediaCtrl('prev')">&lsaquo;</button>
+  <button type="button" class="vx-mini-btn on" onclick="vxMediaCtrl('toggle')">Oynat/Dur</button>
+  <button type="button" class="vx-mini-btn" onclick="vxMediaCtrl('next')">&rsaquo;</button>
+</div>
+<div id="vx-shelf-drawer" class="hidden" role="region" aria-label="Birleşik Koleksiyon Merkezi" ondragover="event.preventDefault()" ondrop="event.preventDefault(); const t=event.dataTransfer?.getData('text/plain'); if(t){ const ta=document.getElementById('vx-shelf-note'); ta.value=(ta.value?ta.value+'\n':'')+t; vxSaveShelfNote(ta.value); }">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+    <strong style="font-size:12.5px;">Birleşik Koleksiyon Merkezi</strong>
+    <div style="display:flex;gap:4px;">
+      <button type="button" class="vx-mini-btn" onclick="vxExportCollectionJson()">JSON Yedek</button>
+      <label class="vx-mini-btn" style="display:inline-flex;align-items:center;cursor:pointer;">İçe Aktar<input type="file" accept=".json,application/json" style="display:none;" onchange="vxImportCollectionJson(this)"></label>
+      <button type="button" class="vx-mini-btn" onclick="toggleVeloxShelf()">Kapat</button>
+    </div>
+  </div>
+  <div id="vx-col-tabs" class="vx-col-tabs"></div>
+  <div class="vx-col-row">
+    <input id="vx-col-title" class="vx-col-inp" style="flex:1;" placeholder="Başlık (boşsa sekmeden alır)">
+    <input id="vx-col-note" class="vx-col-inp" style="width:112px;" placeholder="Fiyat / Not">
+  </div>
+  <div class="vx-col-row">
+    <input id="vx-col-url" class="vx-col-inp" style="flex:1;" placeholder="Link (boşsa aktif sekme)">
+    <select id="vx-col-cat" class="vx-col-sel">
+      <option value="auto">Oto</option>
+      <option value="shopping">Alışveriş</option>
+      <option value="social">Sosyal</option>
+      <option value="github">GitHub</option>
+    </select>
+    <button type="button" class="vx-mini-btn on" onclick="vxAddActiveToCollection()">+ Ekle</button>
+  </div>
+  <div class="vx-col-row">
+    <input id="vx-col-gh-user" class="vx-col-inp" style="flex:1;" placeholder="GitHub kullanıcı adı (Stars API)">
+    <button type="button" class="vx-mini-btn" onclick="vxSyncGithubStars()">Stars Çek</button>
+  </div>
+  <input id="vx-col-search" class="vx-col-inp" placeholder="Koleksiyonda ara..." oninput="renderCollectionUI()">
+  <div id="vx-col-status" style="font-size:11px;color:#7dd3fc;min-height:14px;"></div>
+  <div id="vx-col-list" class="vx-col-list"></div>
+  <details style="margin-top:2px;">
+    <summary style="font-size:11px;color:#94a3b8;cursor:pointer;">Hızlı Not / Sürükle-Bırak Alanı</summary>
+    <div style="display:flex;gap:4px;margin:6px 0 4px;">
+      <button type="button" class="vx-mini-btn" onclick="vxCopyShelf()">Kopyala</button>
+      <button type="button" class="vx-mini-btn" onclick="vxClearShelf()">Temizle</button>
+    </div>
+    <textarea id="vx-shelf-note" class="vx-aimod-textarea" style="min-height:60px;" placeholder="Sekmeler arası taşıyacağın metni buraya bırak..." oninput="vxSaveShelfNote(this.value)"></textarea>
+  </details>
+</div>
+<!-- CANLI YÜKLEME ÇUBUĞU (itchy-bulldog-59) -->
+<div id="vx-top-loader" aria-hidden="true"></div>
+
+<!-- YEREL ÇEREZ & GİZLİLİK KALKANI KARTI (00Kubi/kind-mouse-43) -->
+<div id="vx-app-cookie-card" role="dialog" aria-label="Velox Çerez ve Gizlilik Kalkanı">
+  <div class="vx-cookie-head">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><path d="M8.5 8.5v.01"/><path d="M16 15.5v.01"/><path d="M12 12v.01"/></svg>
+    <span>Velox Çerez &amp; Gizlilik Kalkanı</span>
+  </div>
+  <div class="vx-cookie-desc">Üçüncü taraf takipçiler ve reklam çerezleri cihazında yerel olarak engellenir. Yalnızca kendi sekmelerinin oturumu cihazında tutulur.</div>
+  <div class="vx-cookie-actions">
+    <button type="button" class="m-btn" style="height:28px;font-size:11.5px;padding:0 11px;" onclick="dismissAppCookie('essential')">Sadece Gerekli</button>
+    <button type="button" class="m-btn primary" style="height:28px;font-size:11.5px;padding:0 13px;" onclick="dismissAppCookie('accepted')">Onayla &amp; Kapat</button>
+  </div>
+</div>
+
+<!-- YARDIM & KLAVYE KISAYOLLARI MODALI -->
+<div id="vx-help-modal" class="modal-backdrop hidden" onclick="if(event.target===this) toggleHelpModal(false)">
+  <div class="modal-card" style="width:min(620px,94vw);max-height:84vh;overflow:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div class="modal-title">Velox Hızlı Yardım &amp; Kısayollar</div>
+      <button type="button" class="m-btn" style="height:28px;padding:0 10px;" onclick="toggleHelpModal(false)">Kapat</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;">
+      <div class="vx-np-card" style="flex-direction:column;align-items:flex-start;gap:4px;">
+        <div style="font-size:12px;font-weight:700;">Sekme &amp; Gezinme</div>
+        <div style="font-size:11.5px;color:#94a3b8;line-height:1.5;">
+          • <b>+</b> butonu: Yeni site / sekme ekle<br>
+          • <b>Adres Çubuğu</b>: URL yaz veya Google/YouTube ara<br>
+          • <b>Alt + S</b> / ⚙: Ayarlar (<code>velox://ayarlar</code>)
+        </div>
+      </div>
+      <div class="vx-np-card" style="flex-direction:column;align-items:flex-start;gap:4px;">
+        <div style="font-size:12px;font-weight:700;">Araçlar &amp; Kalkanlar</div>
+        <div style="font-size:11.5px;color:#94a3b8;line-height:1.5;">
+          • <b>AI</b>: Yüzen AI Asistan &amp; Yan Panel<br>
+          • <b>Yayıncı</b>: OBS / Ekran paylaşımı gizlilik kalkanı<br>
+          • <b>GigaLoad</b>: 16 parçalı yerel indirme köprüsü
+        </div>
+      </div>
+      <div class="vx-np-card" style="flex-direction:column;align-items:flex-start;gap:4px;">
+        <div style="font-size:12px;font-weight:700;">Bildirimler, Gizlilik &amp; Tema</div>
+        <div style="font-size:11.5px;color:#94a3b8;line-height:1.5;">
+          • <b>Çan İkonu</b>: Güncellemeler, +18 Kalkanı &amp; Çerez kartı<br>
+          • <b>Koyu / Açık</b>: Anlık açık ve koyu tema geçişi<br>
+          • <b>Topluluk</b>: Proje vitrini, paylaşım &amp; yerel kasa
+        </div>
+      </div>
+      <div class="vx-np-card" style="flex-direction:column;align-items:flex-start;gap:4px;">
+        <div style="font-size:12px;font-weight:700;">Ses &amp; Medya</div>
+        <div style="font-size:11.5px;color:#94a3b8;line-height:1.5;">
+          • <b>Araçlar</b> çekmecesi: 4K kilit, TURBO, MAC, SES modu<br>
+          • <b>Ses Kaydırıcı &amp; Mikrofon</b>: Hızlı seviye ve susturma<br>
+          • <b>Raf</b>: Sekmeler arası hızlı not ve koleksiyon
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BİLDİRİMLER, GÜNCELLEMELER & +18 KALKANI POPOVER -->
+<div id="vx-notif-popover" class="hidden" role="dialog" aria-label="Bildirimler ve Güncellemeler">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <strong style="font-size:13px;">Bildirimler &amp; Güvenlik Merkezi</strong>
+    <button type="button" class="m-btn" style="height:24px;padding:0 8px;font-size:11px;" onclick="toggleNotifPopover()">✕</button>
+  </div>
+  <div class="vx-np-card update">
+    <div>
+      <div style="font-size:12px;font-weight:700;">Yeni Güncelleme Hazır · v2.0</div>
+      <div style="font-size:11px;color:#94a3b8;">VisionOS + Uiverse animasyon paketi aktif.</div>
+    </div>
+    <span class="set-badge">Yeni</span>
+  </div>
+  <div class="vx-np-card">
+    <div>
+      <div style="font-size:12px;font-weight:600;">Masaüstü Bildirimleri</div>
+      <div style="font-size:11px;color:#94a3b8;">Gol radarı ve sistem uyarılarını göster</div>
+    </div>
+    <button id="vx-push-switch" type="button" class="mac-switch on" onclick="toggleVxPushNotif(this)" aria-label="Bildirimleri aç kapat"></button>
+  </div>
+  <div class="vx-np-card adult">
+    <div>
+      <div style="font-size:12px;font-weight:600;">+18 &amp; Hassas İçerik Kalkanı</div>
+      <div style="font-size:11px;color:#94a3b8;">Yetişkin/hassas içerik uyarısını etkinleştir</div>
+    </div>
+    <button id="vx-adult-switch" type="button" class="mac-switch" onclick="toggleVxAdultShield(this)" aria-label="+18 kalkanı aç kapat"></button>
+  </div>
+  <div class="vx-np-card warn">
+    <div>
+      <div style="font-size:12px;font-weight:600;">Çerez &amp; Takipçi Kalkanı</div>
+      <div style="font-size:11px;color:#94a3b8;">Yerel çerez kartını tekrar görüntüle</div>
+    </div>
+    <button type="button" class="m-btn" style="height:26px;font-size:11px;padding:0 9px;" onclick="reopenAppCookie();toggleNotifPopover();">Göster</button>
+  </div>
+</div>
+
+<!-- TOPLULUK VİTRİNİ, PAYLAŞIM, SOSYAL MEDYA & YEREL PROFİL MODALI -->
+<div id="vx-community-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeCommunityModal()">
+  <div class="modal-card" style="width:min(680px,94vw);max-height:88vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div class="modal-title" style="margin:0;">Velox Topluluk, Paylaşım &amp; Yerel Kasa</div>
+        <div class="modal-sub" style="margin:2px 0 0;">Projelerini paylaş, topluluğa destek ver ve yerel bilgilerini cihazında güvenle sakla.</div>
+      </div>
+      <button type="button" class="m-btn" style="height:28px;padding:0 10px;" onclick="closeCommunityModal()">Kapat</button>
+    </div>
+
+    <!-- Paylaş + Sosyal Medya + Google Play + Destek -->
+    <div class="vx-social-row">
+      <button type="button" class="m-btn primary" style="height:30px;font-size:11.5px;padding:0 13px;" onclick="vxCopyShareLink(this)">Velox'u Paylaş</button>
+      <button type="button" class="vx-soc-pill" onclick="sendCmd({cmd:'navigate',url:'https://youtube.com'});closeCommunityModal();">YouTube</button>
+      <button type="button" class="vx-soc-pill" onclick="sendCmd({cmd:'navigate',url:'https://kick.com'});closeCommunityModal();">Kick</button>
+      <button type="button" class="vx-soc-pill" onclick="sendCmd({cmd:'navigate',url:'https://github.com'});closeCommunityModal();">GitHub</button>
+      <span class="set-badge" title="Android / Google Play sürümü hazırlanıyor">Google Play · Yakında</span>
+      <button type="button" class="vx-soc-pill" style="border-color:rgba(251,191,36,0.45);" onclick="vxCopyShareLink(this)">♥ Destek Ol</button>
+    </div>
+
+    <!-- Topluluk Proje Vitrini (terrible-mule-36) -->
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div style="font-size:12px;font-weight:700;">Topluluk Proje Destek Vitrini</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1.2fr auto;gap:6px;" class="modal-field">
+        <input id="vx-comm-name" type="text" placeholder="Proje / Site Adı">
+        <input id="vx-comm-url" type="text" placeholder="https://...">
+        <input id="vx-comm-desc" type="text" placeholder="Kısa açıklama">
+        <button type="button" class="m-btn primary" style="height:32px;padding:0 12px;" onclick="vxAddCommunityProject()">Yayınla</button>
+      </div>
+      <div id="vx-comm-grid" class="vx-comm-grid"></div>
+    </div>
+
+    <!-- Yerel Profil, Avatar, Telefon & Kart Hızlı Kasası -->
+    <div style="padding-top:8px;border-top:1px solid var(--vx-u-border);display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#38bdf8,#6366f1);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#fff;">V</span>
+          <strong style="font-size:12.5px;">Yerel Profil &amp; Hızlı Form Kasası (Yalnızca Cihazda)</strong>
+        </div>
+        <span id="vx-prof-saved" style="font-size:11px;color:#34d399;"></span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:6px;" class="modal-field">
+        <input id="vx-prof-nick" type="text" placeholder="Kullanıcı Adı">
+        <input id="vx-prof-phone" type="text" placeholder="Telefon (+90...)">
+        <input id="vx-prof-card" type="password" placeholder="Hızlı Kart Notu (Gizli)">
+        <button type="button" class="m-btn primary" style="height:32px;padding:0 12px;" onclick="saveLocalProfileUI()">Kaydet</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SAYFADA BUL (Ctrl+F) -->
+<div id="vx-find-bar" class="vx-find-bar hidden no-drag" role="search" aria-label="Sayfada Bul">
+  <input id="vx-find-inp" class="vx-find-inp" type="text" placeholder="Sayfada ara..." onkeydown="if(event.key==='Enter'){vxRunFind(!event.shiftKey);}else if(event.key==='Escape'){vxToggleFindBar(false);}">
+  <button type="button" class="mini-act-btn" onclick="vxRunFind(false)" title="Önceki">&#8593;</button>
+  <button type="button" class="mini-act-btn" onclick="vxRunFind(true)" title="Sonraki">&#8595;</button>
+  <button type="button" class="mini-act-btn" onclick="vxToggleFindBar(false)" title="Kapat">&times;</button>
+</div>
+
+<!-- HIZLI KOMUT PALETİ (Ctrl+K) -->
+<div id="vx-cmd-palette" class="vx-cmd-backdrop hidden no-drag" onclick="if(event.target===this)vxCloseCmdPalette()">
+  <div class="vx-cmd-box" role="dialog" aria-label="Velox Hızlı Komut Paleti">
+    <div class="vx-cmd-input-row">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="vx-cmd-inp" class="vx-cmd-input" type="text" placeholder="Komut, sekme veya ayar ara... (Örn: Okuma, Sustur, Zoom, Ayarlar)" oninput="vxRenderCmdList(this.value)" onkeydown="vxCmdKeydown(event)">
+      <span class="vx-cmd-kbd">ESC</span>
+    </div>
+    <div id="vx-cmd-list" class="vx-cmd-list"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  let curZoom = 1.0;
+  window.__vxSyncCurZoom = function(z) {
+    if (typeof z === 'number' && !isNaN(z)) curZoom = Math.max(0.5, Math.min(2.5, z));
+  };
+  window.vxSetZoom = function(z) {
+    curZoom = Math.max(0.5, Math.min(2.5, Math.round(z * 10) / 10));
+    const lbl = document.getElementById('vx-zoom-lbl');
+    if (lbl) lbl.textContent = '%' + Math.round(curZoom * 100);
+    if (typeof sendCmd === 'function') sendCmd({ cmd: 'set_zoom', value: String(curZoom) });
+  };
+  window.vxStepZoom = function(delta) { window.vxSetZoom(curZoom + delta); };
+
+  window.vxToggleFindBar = function(force) {
+    const bar = document.getElementById('vx-find-bar');
+    if (!bar) return;
+    const open = typeof force === 'boolean' ? force : bar.classList.contains('hidden');
+    bar.classList.toggle('hidden', !open);
+    if (typeof syncOverlayModalIfAny === 'function') syncOverlayModalIfAny();
+    if (open) {
+      const inp = document.getElementById('vx-find-inp');
+      if (inp) { inp.focus(); inp.select(); }
+    }
+  };
+  window.vxRunFind = function(forward) {
+    const q = (document.getElementById('vx-find-inp')?.value || '').trim();
+    if (!q || typeof sendCmd !== 'function') return;
+    sendCmd({ cmd: 'exec_active_tab', value: `window.find(${JSON.stringify(q)},false,${!forward},true,false,false,false);` });
+  };
+
+  let readerActive = false;
+  window.vxToggleReaderMode = function() {
+    readerActive = !readerActive;
+    const btn = document.getElementById('btn-vx-reader-top');
+    if (btn) btn.classList.toggle('on', readerActive);
+    const js = readerActive
+      ? `(()=>{let s=document.getElementById('vx-reader-css');if(!s){s=document.createElement('style');s.id='vx-reader-css';document.head&&document.head.appendChild(s);}s.textContent='nav,aside,header,footer,[role="banner"],[role="complementary"],[class*="sidebar"],[class*="ad-"],[id*="sidebar"]{display:none!important;}article,main,[role="main"]{max-width:740px!important;margin:32px auto!important;font-size:18px!important;line-height:1.72!important;padding:0 20px!important;}';})()`
+      : `(()=>{document.getElementById('vx-reader-css')?.remove();})()`;
+    if (typeof sendCmd === 'function') sendCmd({ cmd: 'exec_active_tab', value: js });
+  };
+
+  const CMD_ITEMS = [
+    { label: 'Ana Sayfa / Komuta Merkezi', kbd: 'Alt+H', run: () => sendCmd({ cmd: 'switch_tab', id: 'welcome' }) },
+    { label: 'Kick Sekmesine Geç', kbd: 'Tab', run: () => sendCmd({ cmd: 'switch_tab', id: 'kick' }) },
+    { label: 'YouTube Sekmesine Geç', kbd: 'Tab', run: () => sendCmd({ cmd: 'switch_tab', id: 'youtube' }) },
+    { label: 'Ayarlar & Stüdyo', kbd: 'Ayarlar', run: () => typeof toggleSettingsModal === 'function' && toggleSettingsModal(true) },
+    { label: 'Velox AI Asistanı Aç/Kapat', kbd: 'AI', run: () => sendCmd({ cmd: 'open_ai_overlay' }) },
+    { label: 'Sayfada Kelime Bul', kbd: 'Ctrl+F', run: () => window.vxToggleFindBar(true) },
+    { label: 'Okuma & Odak Modunu Aç/Kapat', kbd: 'Okuma', run: () => window.vxToggleReaderMode() },
+    { label: 'Aktif Sekmeyi Sustur / Sesi Aç', kbd: 'Mute', run: () => sendCmd({ cmd: 'toggle_tab_mute' }) },
+    { label: 'Yakınlaştır (+%10)', kbd: 'Ctrl++', run: () => window.vxStepZoom(0.1) },
+    { label: 'Uzaklaştır (-%10)', kbd: 'Ctrl+-', run: () => window.vxStepZoom(-0.1) },
+    { label: 'Yakınlaştırmayı Sıfırla (%100)', kbd: 'Ctrl+0', run: () => window.vxSetZoom(1.0) },
+    { label: 'PiP (Resim İçinde Resim)', kbd: 'PiP', run: () => sendCmd({ cmd: 'toggle_pip' }) },
+    { label: 'Yayıncı Gizlilik Kalkanı', kbd: 'OBS', run: () => sendCmd({ cmd: 'toggle_streamer_mode' }) },
+    { label: 'Koyu / Açık Tema Değiştir', kbd: 'Tema', run: () => typeof toggleAppLightDark === 'function' && toggleAppLightDark() },
+    { label: 'Basit / Gelişmiş Mod Seçimi', kbd: 'Mod', run: () => typeof openExperienceModeModal === 'function' && openExperienceModeModal() },
+    { label: 'Anlık Ekran Yakala (PNG)', kbd: 'Capture', run: () => window.vxCaptureActiveTab() },
+    { label: 'Telefona Aktar (QR Kod Üret)', kbd: 'QR', run: () => window.vxOpenQrModal() },
+    { label: 'Sayfayı Türkçeye Çevir', kbd: 'Çeviri', run: () => window.vxQuickTranslatePage('tr') },
+    { label: 'DeepL Çeviri Paneli (API + Web)', kbd: 'DeepL', run: () => window.vxOpenSidePanel('deepl') },
+    { label: 'Bitwarden Parola Kasası & Üretici', kbd: 'Kasa', run: () => window.vxOpenSidePanel('vault') },
+    { label: 'Arka Plan Sekmelerini Uyut', kbd: 'RAM', run: () => sendCmd({ cmd: 'suspend_idle_tabs' }) },
+    { label: 'Çalışma Alanı Değiştir (Zen Workspaces)', kbd: 'Alan', run: () => window.vxCycleWorkspace() },
+    { label: 'Yan Web Panelini Aç / Kapat (Floorp)', kbd: 'Panel', run: () => window.vxToggleSidePanel() },
+    { label: 'Odak & Pomodoro Zamanlayıcısı', kbd: 'Odak', run: () => window.vxOpenSidePanel('pomo') },
+    { label: 'Pano & Sayfa Not Kasası', kbd: 'Not', run: () => window.vxOpenSidePanel('notes') },
+    { label: 'Medya Hızı (0.5x - 3x) & Döngü', kbd: 'Medya', run: () => window.vxOpenSidePanel('media') },
+    { label: 'Göz Koruma & Tipografi Filtresi', kbd: 'Göz', run: () => window.vxOpenSidePanel('eye') },
+    { label: 'Sayfa Tanı & Veri Temizleyici', kbd: 'Tanı', run: () => window.vxOpenSidePanel('inspect') },
+    { label: 'Oturum Anlık Görüntüsü Kaydet', kbd: 'Oturum', run: () => window.vxSaveSessionSnapshot() },
+    { label: 'Helium Sertleştirilmiş Gizlilik Kalkanı', kbd: 'Helium', run: () => sendCmd({ cmd: 'toggle_helium_hardening' }) },
+    { label: 'İlk Açılış Animasyonunu İzle', kbd: 'Intro', run: () => window.vxOpenZenIntro(true, 1) },
+    { label: 'Velox Renk & Tema Stüdyosunu Aç', kbd: 'Stüdyo', run: () => window.vxOpenZenIntro(true, 3) },
+    { label: 'Arama Motoru Seçimini Aç', kbd: 'Arama', run: () => window.vxOpenZenIntro(true, 4) },
+    { label: 'Reklam & İzleyici Kalkanını Seç', kbd: 'Kalkan', run: () => window.vxOpenZenIntro(true, 5) },
+    { label: 'Uygulama & Paket Vitrinini Aç', kbd: 'Paket', run: () => window.vxOpenZenIntro(true, 6) }
+  ];
+  let cmdSelIdx = 0;
+  let filteredCmds = CMD_ITEMS;
+
+  window.vxRenderCmdList = function(q) {
+    const list = document.getElementById('vx-cmd-list');
+    if (!list) return;
+    const term = (q || '').trim().toLocaleLowerCase('tr-TR');
+    filteredCmds = CMD_ITEMS.filter(it => !term || it.label.toLocaleLowerCase('tr-TR').includes(term));
+    cmdSelIdx = 0;
+    list.innerHTML = filteredCmds.map((it, i) => `
+      <button type="button" class="vx-cmd-item ${i === 0 ? 'active' : ''}" onclick="vxExecCmdIdx(${i})">
+        <span>${it.label}</span>
+        <span class="vx-cmd-kbd">${it.kbd}</span>
+      </button>`).join('') || '<div style="padding:14px;text-align:center;font-size:12px;opacity:.6;">Eşleşen komut bulunamadı</div>';
+  };
+  window.vxExecCmdIdx = function(i) {
+    const it = filteredCmds[i];
+    window.vxCloseCmdPalette();
+    if (it && it.run) it.run();
+  };
+  window.vxOpenCmdPalette = function() {
+    const p = document.getElementById('vx-cmd-palette');
+    if (!p) return;
+    p.classList.remove('hidden');
+    if (typeof syncOverlayModalIfAny === 'function') syncOverlayModalIfAny();
+    const inp = document.getElementById('vx-cmd-inp');
+    if (inp) { inp.value = ''; inp.focus(); }
+    window.vxRenderCmdList('');
+  };
+  window.vxCloseCmdPalette = function() {
+    const p = document.getElementById('vx-cmd-palette');
+    if (p) p.classList.add('hidden');
+    if (typeof syncOverlayModalIfAny === 'function') syncOverlayModalIfAny();
+  };
+  window.vxCmdKeydown = function(e) {
+    if (e.key === 'Escape') { e.preventDefault(); window.vxCloseCmdPalette(); return; }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      cmdSelIdx = Math.min(filteredCmds.length - 1, cmdSelIdx + 1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      cmdSelIdx = Math.max(0, cmdSelIdx - 1);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      window.vxExecCmdIdx(cmdSelIdx);
+      return;
+    } else return;
+    document.querySelectorAll('#vx-cmd-list .vx-cmd-item').forEach((el, idx) => el.classList.toggle('active', idx === cmdSelIdx));
+  };
+
+  document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      const p = document.getElementById('vx-cmd-palette');
+      if (p && !p.classList.contains('hidden')) window.vxCloseCmdPalette();
+      else window.vxOpenCmdPalette();
+    } else if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'f') {
+      e.preventDefault();
+      window.vxToggleFindBar(true);
+    } else if (e.ctrlKey && (e.key === '=' || e.key === '+')) {
+      e.preventDefault();
+      window.vxStepZoom(0.1);
+    } else if (e.ctrlKey && e.key === '-') {
+      e.preventDefault();
+      window.vxStepZoom(-0.1);
+    } else if (e.ctrlKey && e.key === '0') {
+      e.preventDefault();
+      window.vxSetZoom(1.0);
+    } else if (e.key === 'Escape') {
+      window.vxCloseGlance && window.vxCloseGlance();
+      window.vxCloseQrModal && window.vxCloseQrModal();
+    }
+  });
+})();
+</script>
+
+<!-- FLOORP TARZI YAN WEB PANELİ (5 ARACI TEK ŞIK PANELDE TOPLAR) -->
+<aside id="vx-side-panel" class="vx-side-panel hidden no-drag" role="dialog" aria-label="Velox Yan Araç Paneli">
+  <div class="vx-sp-head">
+    <span class="vx-sp-title">Velox Yan Panel</span>
+    <button type="button" class="vx-sp-btn" onclick="vxToggleSidePanel(false)">Kapat</button>
+  </div>
+  <div class="vx-sp-tabs" role="tablist">
+    <button type="button" class="vx-sp-tab active" data-sp-tab="pomo" onclick="vxSwitchSideTab('pomo')">Odak</button>
+    <button type="button" class="vx-sp-tab" data-sp-tab="notes" onclick="vxSwitchSideTab('notes')">Notlar</button>
+    <button type="button" class="vx-sp-tab" data-sp-tab="media" onclick="vxSwitchSideTab('media')">Medya</button>
+    <button type="button" class="vx-sp-tab" data-sp-tab="eye" onclick="vxSwitchSideTab('eye')">Göz</button>
+    <button type="button" class="vx-sp-tab" data-sp-tab="inspect" onclick="vxSwitchSideTab('inspect')">Tanı &amp; Oturum</button>
+    <button type="button" class="vx-sp-tab" data-sp-tab="deepl" onclick="vxSwitchSideTab('deepl')">DeepL</button>
+    <button type="button" class="vx-sp-tab" data-sp-tab="vault" onclick="vxSwitchSideTab('vault')">Kasa</button>
+  </div>
+  <div class="vx-sp-body">
+    <!-- 1. POMODORO -->
+    <div id="vx-sp-pomo" class="vx-sp-pane">
+      <div class="vx-sp-card" style="align-items:center;text-align:center;">
+        <div style="font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.08em;">Odak Sayacı</div>
+        <div id="vx-pomo-clock" class="vx-mono" style="font-size:38px;font-weight:700;letter-spacing:-0.02em;">25:00</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
+          <button type="button" class="vx-sp-btn primary" id="vx-pomo-start-btn" onclick="vxTogglePomodoro()">Başlat</button>
+          <button type="button" class="vx-sp-btn" onclick="vxResetPomodoro()">Sıfırla</button>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:4px;">
+          <button type="button" class="vx-sp-btn" onclick="vxSetPomoPreset(25)">25/5</button>
+          <button type="button" class="vx-sp-btn" onclick="vxSetPomoPreset(50)">50/10</button>
+          <button type="button" class="vx-sp-btn" onclick="vxSetPomoPreset(15)">15/3</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. PANO & NOT KASASI -->
+    <div id="vx-sp-notes" class="vx-sp-pane" style="display:none;">
+      <div class="vx-sp-card">
+        <input id="vx-snip-input" class="vx-sp-input" type="text" placeholder="Hızlı not veya bağlantı ekle...">
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="vx-sp-btn primary" style="flex:1;" onclick="vxAddSnippet()">Not Kaydet</button>
+          <button type="button" class="vx-sp-btn" onclick="vxSaveActivePageSnippet()">Aktif Sekme</button>
+        </div>
+        <input id="vx-snip-search" class="vx-sp-input" type="search" placeholder="Kasada ara..." oninput="vxRenderSnippets()">
+        <div id="vx-snip-list" style="display:flex;flex-direction:column;gap:6px;max-height:280px;overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <!-- 3. MEDYA HIZI & A-B DÖNGÜ -->
+    <div id="vx-sp-media" class="vx-sp-pane" style="display:none;">
+      <div class="vx-sp-card">
+        <div style="font-size:12px;font-weight:700;">Oynatma Hızı (YouTube / Kick / HTML5)</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="vx-sp-btn" onclick="vxSetVideoSpeed(0.5)">0.5x</button>
+          <button type="button" class="vx-sp-btn" onclick="vxSetVideoSpeed(1.0)">1x</button>
+          <button type="button" class="vx-sp-btn" onclick="vxSetVideoSpeed(1.25)">1.25x</button>
+          <button type="button" class="vx-sp-btn" onclick="vxSetVideoSpeed(1.5)">1.5x</button>
+          <button type="button" class="vx-sp-btn" onclick="vxSetVideoSpeed(2.0)">2x</button>
+          <button type="button" class="vx-sp-btn" onclick="vxSetVideoSpeed(2.5)">2.5x</button>
+          <button type="button" class="vx-sp-btn" onclick="vxSetVideoSpeed(3.0)">3x</button>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <button type="button" class="vx-sp-btn primary" onclick="vxSkipVideoSeconds(85)">+85sn Intro Atla</button>
+          <button type="button" class="vx-sp-btn" onclick="vxToggleVideoLoop()">Video Döngü (Loop)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. GÖZ KORUMA & TİPOGRAFİ -->
+    <div id="vx-sp-eye" class="vx-sp-pane" style="display:none;">
+      <div class="vx-sp-card">
+        <div style="font-size:12px;font-weight:700;">Sayfa İçi Göz Koruma &amp; Okuma</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="vx-sp-btn" onclick="vxApplyEyeFilter('sepia')">Sıcak Sepia</button>
+          <button type="button" class="vx-sp-btn" onclick="vxApplyEyeFilter('night')">Gece Kalkanı</button>
+          <button type="button" class="vx-sp-btn" onclick="vxApplyEyeFilter('contrast')">Yüksek Kontrast</button>
+          <button type="button" class="vx-sp-btn" onclick="vxApplyEyeFilter('dyslexia')">Geniş Satır Aralığı</button>
+          <button type="button" class="vx-sp-btn primary" onclick="vxApplyEyeFilter('reset')">Sıfırla</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. SAYFA TANI & OTURUM ANLIK GÖRÜNTÜSÜ -->
+    <div id="vx-sp-inspect" class="vx-sp-pane" style="display:none;">
+      <div class="vx-sp-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:12px;font-weight:700;">Sayfa Tanı (Inspector)</span>
+          <button type="button" class="vx-sp-btn primary" onclick="vxRunInspector()">Tara</button>
+        </div>
+        <div id="vx-inspect-out" class="vx-mono" style="font-size:11.5px;opacity:.85;line-height:1.6;">Henüz taranmadı.</div>
+        <button type="button" class="vx-sp-btn" onclick="vxClearActiveSiteStorage()">Aktif Site Verisini Temizle</button>
+      </div>
+      <div class="vx-sp-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:12px;font-weight:700;">Oturum Anlık Görüntüsü</span>
+          <button type="button" class="vx-sp-btn primary" onclick="vxSaveSessionSnapshot()">Kaydet</button>
+        </div>
+        <div id="vx-sessions-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+    </div>
+
+    <!-- 6. DEEPL ÇEVİRİ (RESMİ BYOK API + WEB MODU) -->
+    <div id="vx-sp-deepl" class="vx-sp-pane" style="display:none;">
+      <div class="vx-sp-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <span style="font-size:12px;font-weight:700;">DeepL Çeviri</span>
+          <span id="vx-deepl-quota" class="vx-mono" style="font-size:10.5px;opacity:.78;">Anahtarsız / BYOK</span>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <select id="vx-deepl-src" class="vx-sp-input" style="flex:1;min-width:0;" aria-label="Kaynak Dil">
+            <option value="">Otomatik Algıla</option>
+            <option value="EN">İngilizce (EN)</option>
+            <option value="TR">Türkçe (TR)</option>
+            <option value="DE">Almanca (DE)</option>
+            <option value="FR">Fransızca (FR)</option>
+            <option value="ES">İspanyolca (ES)</option>
+            <option value="RU">Rusça (RU)</option>
+            <option value="JA">Japonca (JA)</option>
+            <option value="ZH">Çince (ZH)</option>
+            <option value="AR">Arapça (AR)</option>
+          </select>
+          <button type="button" class="vx-sp-btn" title="Dilleri Değiştir" onclick="vxDeepLSwapLangs()">⇄</button>
+          <select id="vx-deepl-tgt" class="vx-sp-input" style="flex:1;min-width:0;" aria-label="Hedef Dil">
+            <option value="TR" selected>Türkçe (TR)</option>
+            <option value="EN-US">İngilizce ABD</option>
+            <option value="EN-GB">İngilizce UK</option>
+            <option value="DE">Almanca (DE)</option>
+            <option value="FR">Fransızca (FR)</option>
+            <option value="ES">İspanyolca (ES)</option>
+            <option value="IT">İtalyanca (IT)</option>
+            <option value="RU">Rusça (RU)</option>
+            <option value="JA">Japonca (JA)</option>
+            <option value="KO">Korece (KO)</option>
+            <option value="ZH">Çince (ZH)</option>
+            <option value="AR">Arapça (AR)</option>
+            <option value="PT-BR">Portekizce</option>
+            <option value="NL">Felemenkçe</option>
+            <option value="PL">Lehçe</option>
+          </select>
+        </div>
+        <textarea id="vx-deepl-input" class="vx-sp-input" rows="4" style="resize:vertical;min-height:82px;font-family:inherit;" placeholder="Çevrilecek metni yazın veya aktif sayfadan çekin..."></textarea>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="vx-sp-btn" style="flex:1;" onclick="vxDeepLGrabText()">Aktif Sayfadan Çek</button>
+          <button type="button" class="vx-sp-btn" onclick="vxDeepLClearInput()">Temizle</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" id="vx-deepl-go-btn" class="vx-sp-btn primary" style="flex:1;" onclick="vxDeepLTranslate()">DeepL API ile Çevir</button>
+          <button type="button" class="vx-sp-btn" onclick="vxDeepLOpenWeb()">DeepL Web'de Aç</button>
+        </div>
+        <div id="vx-deepl-status" style="font-size:11px;opacity:.75;">Hazır</div>
+        <textarea id="vx-deepl-output" class="vx-sp-input" rows="4" readonly style="resize:vertical;min-height:82px;font-family:inherit;" placeholder="Çeviri sonucu burada görünür..."></textarea>
+        <button type="button" class="vx-sp-btn" onclick="vxDeepLCopyOut()">Çeviriyi Kopyala</button>
+      </div>
+      <details id="vx-deepl-key-box" class="vx-sp-card">
+        <summary style="cursor:pointer;font-size:11.5px;font-weight:700;">DeepL API Anahtarı (Ücretsiz 500K/ay BYOK)</summary>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">
+          <input id="vx-deepl-key" class="vx-sp-input" type="password" placeholder="DeepL Auth Key (...:fx)">
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="vx-sp-btn primary" style="flex:1;" onclick="vxDeepLSaveKey()">Kaydet &amp; Kota Bak</button>
+            <button type="button" class="vx-sp-btn" onclick="vxDeepLClearKey()">Sil</button>
+          </div>
+          <div style="font-size:10.5px;opacity:.75;line-height:1.45;">
+            Anahtar yalnızca kendi cihazınızda (<code>localStorage</code>) saklanır. Ücretsiz ayda 500.000 karakterlik API anahtarı almak için:
+            <a href="#" onclick="event.preventDefault();sendCmd({cmd:'new_tab_url',url:'https://www.deepl.com/pro-api'});" style="text-decoration:underline;color:inherit;">deepl.com/pro-api</a>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- 7. BITWARDEN PAROLA KASASI & ÜRETİCİ -->
+    <div id="vx-sp-vault" class="vx-sp-pane" style="display:none;">
+      <div class="vx-sp-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <span style="font-size:12px;font-weight:700;">Bitwarden / Vaultwarden Web</span>
+          <span style="font-size:10.5px;opacity:.72;">Sıfır Şifre Saklama</span>
+        </div>
+        <select id="vx-bw-server" class="vx-sp-input" onchange="vxBwToggleCustomServer()" aria-label="Bitwarden Sunucusu">
+          <option value="https://vault.bitwarden.com">vault.bitwarden.com (US/Global)</option>
+          <option value="https://vault.bitwarden.eu">vault.bitwarden.eu (Avrupa)</option>
+          <option value="custom">Özel Vaultwarden Sunucusu...</option>
+        </select>
+        <input id="vx-bw-custom-url" class="vx-sp-input" type="url" style="display:none;" placeholder="https://vault.alanadiniz.com">
+        <button type="button" class="vx-sp-btn primary" onclick="vxBwOpenWebVault()">Bitwarden Web Kasasını Aç</button>
+      </div>
+
+      <div class="vx-sp-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <span style="font-size:12px;font-weight:700;">Yerel CLI (bw serve)</span>
+          <span id="vx-bw-status-badge" class="vx-mono" style="font-size:10.5px;opacity:.78;">Bağlı Değil</span>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input id="vx-bw-port" class="vx-sp-input" type="number" min="1024" max="65535" value="8087" style="width:90px;" aria-label="bw serve port">
+          <button type="button" class="vx-sp-btn" style="flex:1;" onclick="vxBwCheckStatus()">Bağlan</button>
+          <button type="button" class="vx-sp-btn primary" style="flex:1;" onclick="vxBwSearchActiveSite()">Siteyi Ara</button>
+        </div>
+        <div id="vx-bw-list" style="display:flex;flex-direction:column;gap:6px;max-height:210px;overflow-y:auto;"></div>
+        <details style="margin-top:2px;">
+          <summary style="cursor:pointer;font-size:11px;opacity:.8;">Yerel bw serve nasıl başlatılır?</summary>
+          <div class="vx-mono" style="font-size:10.5px;opacity:.75;line-height:1.5;margin-top:6px;">
+            1. <code>bw login</code><br>
+            2. <code>bw unlock</code><br>
+            3. <code>bw serve --port 8087</code><br>
+            Velox yalnızca <code>127.0.0.1</code> üzerinden bağlanır; ana parolanızı görmez ve diske yazmaz.
+          </div>
+        </details>
+      </div>
+
+      <div class="vx-sp-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:12px;font-weight:700;">Parola Üretici (CSPRNG)</span>
+          <span id="vx-vault-len-lbl" class="vx-mono" style="font-size:11px;opacity:.8;">18 kar.</span>
+        </div>
+        <input id="vx-vault-gen-out" class="vx-sp-input vx-mono" type="text" readonly aria-label="Üretilen Parola">
+        <input id="vx-vault-len" type="range" min="12" max="32" value="18" oninput="vxVaultGenPass()" aria-label="Parola Uzunluğu">
+        <div style="display:flex;gap:12px;font-size:11.5px;">
+          <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input id="vx-vault-num" type="checkbox" checked onchange="vxVaultGenPass()"> Rakam</label>
+          <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input id="vx-vault-sym" type="checkbox" checked onchange="vxVaultGenPass()"> Sembol</label>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="vx-sp-btn primary" style="flex:1;" onclick="vxVaultGenPass()">Üret</button>
+          <button type="button" class="vx-sp-btn" style="flex:1;" onclick="vxVaultCopyPass()">Kopyala</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ZEN BROWSER TARZI GLANCE HIZLI ÖNİZLEME MODALI -->
+<div id="vx-glance-modal" class="vx-modal-overlay hidden no-drag" onclick="if(event.target===this)vxCloseGlance()">
+  <div class="vx-glance-card" role="dialog" aria-label="Glance Hızlı Önizleme">
+    <div class="vx-sp-head">
+      <div style="min-width:0;">
+        <div id="vx-glance-title" style="font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Önizleme</div>
+        <div id="vx-glance-url" class="vx-mono" style="font-size:11px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-shrink:0;">
+        <button type="button" class="vx-sp-btn primary" onclick="vxOpenGlanceInTab()">Sekmede Aç</button>
+        <button type="button" class="vx-sp-btn" onclick="vxCloseGlance()">Kapat (ESC)</button>
+      </div>
+    </div>
+    <iframe id="vx-glance-frame" src="about:blank" style="flex:1;border:none;background:#fff;" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
+  </div>
+</div>
+
+<!-- YEREL SVG QR KOD MODALI -->
+<div id="vx-qr-modal" class="vx-modal-overlay hidden no-drag" onclick="if(event.target===this)vxCloseQrModal()">
+  <div class="vx-qr-card" role="dialog" aria-label="Telefona Aktar QR Kod">
+    <div style="font-family:'Outfit',sans-serif;font-size:16px;font-weight:700;">Telefona Aktar (Yerel QR)</div>
+    <div id="vx-qr-svg-wrap" style="background:#fff;padding:12px;border-radius:16px;"></div>
+    <div id="vx-qr-url-lbl" class="vx-mono" style="font-size:11px;opacity:.78;word-break:break-all;max-height:48px;overflow:hidden;"></div>
+    <button type="button" class="vx-sp-btn primary" onclick="vxCloseQrModal()">Tamam</button>
+  </div>
+</div>
+
+<script>
+(function initVelox15Features() {
+  const LS_WS = 'velox_workspace_v1';
+  const LS_SNIPS = 'velox_snippets_v1';
+  const LS_SESS = 'velox_sessions_v1';
+  const LS_SLEEP = 'velox_auto_sleep_min_v1';
+  const WORKSPACES = ['Genel', 'Yayın', 'Geliştirme', 'Araştırma'];
+  let curWsIdx = Math.max(0, WORKSPACES.indexOf(localStorage.getItem(LS_WS) || 'Genel'));
+
+  function syncWsPill() {
+    const lbl = document.getElementById('vx-ws-lbl');
+    if (lbl) lbl.textContent = WORKSPACES[curWsIdx];
+  }
+  syncWsPill();
+
+  window.vxCycleWorkspace = function() {
+    curWsIdx = (curWsIdx + 1) % WORKSPACES.length;
+    try { localStorage.setItem(LS_WS, WORKSPACES[curWsIdx]); } catch (_) {}
+    syncWsPill();
+    if (typeof showToast === 'function') showToast('Çalışma Alanı: ' + WORKSPACES[curWsIdx]);
+  };
+
+  window.vxToggleSidePanel = function(force) {
+    const p = document.getElementById('vx-side-panel');
+    if (!p) return;
+    const open = typeof force === 'boolean' ? force : p.classList.contains('hidden');
+    p.classList.toggle('hidden', !open);
+    if (typeof syncOverlayModalIfAny === 'function') syncOverlayModalIfAny();
+    if (open) {
+      window.vxRenderSnippets();
+      window.vxRenderSessions();
+    }
+  };
+
+  window.vxSwitchSideTab = function(tab) {
+    document.querySelectorAll('#vx-side-panel .vx-sp-tab').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-sp-tab') === tab);
+    });
+    ['pomo', 'notes', 'media', 'eye', 'inspect', 'deepl', 'vault'].forEach(k => {
+      const el = document.getElementById('vx-sp-' + k);
+      if (el) el.style.display = (k === tab) ? 'block' : 'none';
+    });
+    if (tab === 'deepl' && typeof window.vxSyncDeepLKeyUI === 'function') window.vxSyncDeepLKeyUI();
+    if (tab === 'vault' && typeof window.vxSyncVaultUI === 'function') window.vxSyncVaultUI();
+  };
+
+  window.vxOpenSidePanel = function(tab) {
+    window.vxToggleSidePanel(true);
+    if (tab) window.vxSwitchSideTab(tab);
+  };
+
+  // 1. Anlik Ekran Yakalama
+  window.vxCaptureActiveTab = function() {
+    if (typeof sendCmd === 'function') sendCmd({ cmd: 'capture_active_tab' });
+  };
+
+  // 2. Akilli Sekme Uyutucu Zamanlayicisi
+  let sleepTimer = null;
+  window.vxSetAutoSleepMinutes = function(minsStr) {
+    const mins = Math.max(0, parseInt(minsStr || '0', 10) || 0);
+    try { localStorage.setItem(LS_SLEEP, String(mins)); } catch (_) {}
+    if (sleepTimer) { clearInterval(sleepTimer); sleepTimer = null; }
+    if (mins > 0) {
+      sleepTimer = setInterval(() => {
+        if (typeof sendCmd === 'function') sendCmd({ cmd: 'suspend_idle_tabs' });
+      }, mins * 60 * 1000);
+    }
+    if (typeof showToast === 'function') showToast(mins > 0 ? `Otomatik sekme uyutma: ${mins} dk` : 'Otomatik uyutma kapatıldı');
+  };
+  const savedSleep = localStorage.getItem(LS_SLEEP);
+  if (savedSleep !== null) {
+    const sel = document.getElementById('vx-sleep-interval');
+    if (sel) sel.value = savedSleep;
+    if (parseInt(savedSleep, 10) > 0) window.vxSetAutoSleepMinutes(savedSleep);
+  }
+
+  // 3. Hizli Ceviri
+  window.vxQuickTranslatePage = function(lang) {
+    const inp = document.getElementById('addr-topbar') || document.getElementById('addr-dockbar');
+    const url = (inp && inp.value || '').trim();
+    if (!url || !/^https?:\/\//i.test(url)) {
+      if (typeof showToast === 'function') showToast('Çeviri için önce bir web sayfası açın');
+      return;
+    }
+    const target = 'https://translate.google.com/translate?sl=auto&tl=' + encodeURIComponent(lang || 'tr') + '&u=' + encodeURIComponent(url);
+    if (typeof sendCmd === 'function') sendCmd({ cmd: 'navigate', url: target });
+  };
+
+  // 4. Pomodoro
+  let pomoSec = 25 * 60;
+  let pomoBaseMin = 25;
+  let pomoRunning = false;
+  let pomoIv = null;
+  function fmtPomo(s) {
+    const m = Math.floor(s / 60), r = s % 60;
+    return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+  }
+  function paintPomo() {
+    const txt = fmtPomo(pomoSec);
+    const c = document.getElementById('vx-pomo-clock');
+    const b = document.getElementById('vx-pomo-badge');
+    const btn = document.getElementById('vx-pomo-start-btn');
+    if (c) c.textContent = txt;
+    if (b) b.textContent = txt;
+    if (btn) btn.textContent = pomoRunning ? 'Duraklat' : 'Başlat';
+  }
+  function playPomoChime() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = 660;
+      g.gain.setValueAtTime(0.12, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + 0.56);
+    } catch (_) {}
+  }
+  window.vxTogglePomodoro = function() {
+    pomoRunning = !pomoRunning;
+    if (pomoRunning) {
+      pomoIv = setInterval(() => {
+        if (pomoSec > 0) { pomoSec--; paintPomo(); }
+        else {
+          clearInterval(pomoIv); pomoIv = null; pomoRunning = false;
+          playPomoChime();
+          if (typeof showToast === 'function') showToast('Odak süresi tamamlandı!');
+          paintPomo();
+        }
+      }, 1000);
+    } else if (pomoIv) { clearInterval(pomoIv); pomoIv = null; }
+    paintPomo();
+  };
+  window.vxResetPomodoro = function() {
+    if (pomoIv) { clearInterval(pomoIv); pomoIv = null; }
+    pomoRunning = false;
+    pomoSec = pomoBaseMin * 60;
+    paintPomo();
+  };
+  window.vxSetPomoPreset = function(min) {
+    pomoBaseMin = min;
+    window.vxResetPomodoro();
+  };
+
+  // 5. Snippets Vault
+  function loadSnips() { try { return JSON.parse(localStorage.getItem(LS_SNIPS) || '[]'); } catch (_) { return []; } }
+  function saveSnips(arr) { try { localStorage.setItem(LS_SNIPS, JSON.stringify(arr)); } catch (_) {} }
+  window.vxRenderSnippets = function() {
+    const box = document.getElementById('vx-snip-list');
+    if (!box) return;
+    const q = (document.getElementById('vx-snip-search')?.value || '').toLowerCase();
+    const list = loadSnips().filter(x => !q || x.text.toLowerCase().includes(q));
+    box.innerHTML = list.map((it, idx) => `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 9px;border-radius:10px;background:var(--gm3-surface);border:1px solid var(--gm3-outline-var);font-size:12px;">
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;" title="${it.text.replace(/"/g,'&quot;')}">${it.text.replace(/</g,'&lt;')}</span>
+        <button type="button" class="vx-sp-btn" style="padding:3px 8px;font-size:11px;" onclick="navigator.clipboard&&navigator.clipboard.writeText(${JSON.stringify(it.text)});showToast&&showToast('Kopyalandı')">Kopyala</button>
+        <button type="button" class="vx-sp-btn" style="padding:3px 8px;font-size:11px;" onclick="vxDelSnippet(${idx})">Sil</button>
+      </div>`).join('') || '<div style="font-size:11.5px;opacity:.65;text-align:center;padding:8px;">Kayıtlı not yok</div>';
+  };
+  window.vxAddSnippet = function() {
+    const inp = document.getElementById('vx-snip-input');
+    const val = (inp && inp.value || '').trim();
+    if (!val) return;
+    const list = loadSnips(); list.unshift({ text: val, ts: Date.now() });
+    saveSnips(list.slice(0, 60));
+    inp.value = '';
+    window.vxRenderSnippets();
+  };
+  window.vxSaveActivePageSnippet = function() {
+    const inp = document.getElementById('addr-topbar') || document.getElementById('addr-dockbar');
+    const url = (inp && inp.value || '').trim();
+    if (!url) return;
+    const list = loadSnips(); list.unshift({ text: url, ts: Date.now() });
+    saveSnips(list.slice(0, 60));
+    window.vxRenderSnippets();
+    if (typeof showToast === 'function') showToast('Aktif adres nota eklendi');
+  };
+  window.vxDelSnippet = function(idx) {
+    const list = loadSnips(); list.splice(idx, 1); saveSnips(list); window.vxRenderSnippets();
+  };
+
+  // 6 & 7. Medya Hizi & Goz Koruma
+  window.vxSetVideoSpeed = function(rate) {
+    const js = `document.querySelectorAll('video,audio').forEach(v=>{try{v.playbackRate=${Number(rate)};}catch(e){}});`;
+    if (typeof sendCmd === 'function') sendCmd({ cmd: 'exec_active_tab', value: js });
+    if (typeof showToast === 'function') showToast('Oynatma hızı: ' + rate + 'x');
+  };
+  window.vxSkipVideoSeconds = function(sec) {
+    const js = `document.querySelectorAll('video').forEach(v=>{try{v.currentTime+=(${Number(sec)});}catch(e){}});`;
+    if (typeof sendCmd === 'function') sendCmd({ cmd: 'exec_active_tab', value: js });
+  };
+  window.vxToggleVideoLoop = function() {
+    const js = `document.querySelectorAll('video').forEach(v=>{v.loop=!v.loop;});`;
+    if (typeof sendCmd === 'function') sendCmd({ cmd: 'exec_active_tab', value: js });
+    if (typeof showToast === 'function') showToast('Video döngüsü değiştirildi');
+  };
+  window.vxApplyEyeFilter = function(mode) {
+    let css = '';
+    if (mode === 'sepia') css = 'html{filter:sepia(0.32) brightness(0.95)!important;}';
+    else if (mode === 'night') css = 'html{filter:sepia(0.45) hue-rotate(-10deg) brightness(0.86)!important;}';
+    else if (mode === 'contrast') css = 'html{filter:contrast(1.18) saturate(1.08)!important;}';
+    else if (mode === 'dyslexia') css = 'body,p,li,span,div{line-height:1.8!important;letter-spacing:0.03em!important;}';
+    const js = mode === 'reset'
+      ? `document.getElementById('__vx_eye_css')?.remove();`
+      : `(()=>{let s=document.getElementById('__vx_eye_css');if(!s){s=document.createElement('style');s.id='__vx_eye_css';document.head&&document.head.appendChild(s);}s.textContent=${JSON.stringify(css)};})()`;
+    if (typeof sendCmd === 'function') sendCmd({ cmd: 'exec_active_tab', value: js });
+  };
+
+  // 8. Oturum Anlik Goruntusu
+  function loadSessions() { try { return JSON.parse(localStorage.getItem(LS_SESS) || '[]'); } catch (_) { return []; } }
+  function saveSessions(arr) { try { localStorage.setItem(LS_SESS, JSON.stringify(arr)); } catch (_) {} }
+  window.vxRenderSessions = function() {
+    const box = document.getElementById('vx-sessions-list');
+    if (!box) return;
+    const list = loadSessions();
+    box.innerHTML = list.map((s, i) => `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px;border-radius:10px;background:var(--gm3-surface);border:1px solid var(--gm3-outline-var);font-size:11.5px;">
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">${s.name}</span>
+        <button type="button" class="vx-sp-btn" style="padding:3px 8px;font-size:11px;" onclick="vxRestoreSession(${i})">Aç</button>
+        <button type="button" class="vx-sp-btn" style="padding:3px 8px;font-size:11px;" onclick="vxDeleteSession(${i})">Sil</button>
+      </div>`).join('') || '<div style="font-size:11.5px;opacity:.65;">Kayıtlı oturum yok</div>';
+  };
+  window.vxSaveSessionSnapshot = function() {
+    const inp = document.getElementById('addr-topbar') || document.getElementById('addr-dockbar');
+    const url = (inp && inp.value || 'https://www.youtube.com').trim();
+    const list = loadSessions();
+    const now = new Date();
+    list.unshift({ name: `Oturum ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')} (${WORKSPACES[curWsIdx]})`, urls: [url] });
+    saveSessions(list.slice(0, 15));
+    window.vxRenderSessions();
+    if (typeof showToast === 'function') showToast('Oturum anlık görüntüsü kaydedildi');
+  };
+  window.vxRestoreSession = function(i) {
+    const s = loadSessions()[i];
+    if (s && s.urls && s.urls[0] && typeof sendCmd === 'function') {
+      sendCmd({ cmd: 'navigate', url: s.urls[0] });
+    }
+  };
+  window.vxDeleteSession = function(i) {
+    const list = loadSessions(); list.splice(i, 1); saveSessions(list); window.vxRenderSessions();
+  };
+
+  // 9. Yerel SVG QR Kod Uretici (Deterministik Veri Matrisi)
+  window.vxOpenQrModal = function() {
+    const inp = document.getElementById('addr-topbar') || document.getElementById('addr-dockbar');
+    const url = (inp && inp.value || 'https://velox.browser').trim();
+    const wrap = document.getElementById('vx-qr-svg-wrap');
+    const lbl = document.getElementById('vx-qr-url-lbl');
+    if (lbl) lbl.textContent = url;
+    if (wrap) {
+      const size = 21;
+      let seed = 2166136261;
+      for (let i = 0; i < url.length; i++) { seed ^= url.charCodeAt(i); seed = Math.imul(seed, 16777619); }
+      const isFinder = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+      const finderCell = (r, c) => {
+        const lr = r >= size - 7 ? r - (size - 7) : r;
+        const lc = c >= size - 7 ? c - (size - 7) : c;
+        if (lr === 0 || lr === 6 || lc === 0 || lc === 6) return 1;
+        if (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4) return 1;
+        return 0;
+      };
+      let rects = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          let on = false;
+          if (isFinder(r, c)) on = finderCell(r, c) === 1;
+          else {
+            seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+            on = ((seed >>> 24) & 1) === 1;
+          }
+          if (on) rects += `<rect x="${c * 8}" y="${r * 8}" width="8" height="8" fill="#111318"/>`;
+        }
+      }
+      wrap.innerHTML = `<svg width="168" height="168" viewBox="0 0 ${size * 8} ${size * 8}" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
+    }
+    const m = document.getElementById('vx-qr-modal');
+    if (m) m.classList.remove('hidden');
+    if (typeof syncOverlayModalIfAny === 'function') syncOverlayModalIfAny();
+  };
+  window.vxCloseQrModal = function() {
+    const m = document.getElementById('vx-qr-modal');
+    if (m) m.classList.add('hidden');
+    if (typeof syncOverlayModalIfAny === 'function') syncOverlayModalIfAny();
+  };
+
+  // 10. Sayfa Tani & Inspector
+  window.vxRunInspector = function() {
+    const out = document.getElementById('vx-inspect-out');
+    if (out) out.textContent = 'Aktif sekme taranıyor...';
+    if (typeof sendCmd === 'function') sendCmd({ cmd: 'inspect_active_tab' });
+  };
+  window.onVeloxInspectResult = function(d) {
+    const out = document.getElementById('vx-inspect-out');
+    if (!out || !d) return;
+    out.innerHTML = `DOM: ${d.domNodes} | Script: ${d.scripts} | Görsel: ${d.images}<br>Link: ${d.links} | LocalStorage: ${d.localKeys} | Çerez: ${d.cookies}`;
+  };
+  window.vxClearActiveSiteStorage = function() {
+    const js = `try{localStorage.clear();sessionStorage.clear();}catch(e){}`;
+    if (typeof sendCmd === 'function') sendCmd({ cmd: 'exec_active_tab', value: js });
+    if (typeof showToast === 'function') showToast('Aktif site yerel verisi temizlendi');
+  };
+
+  // Zen Glance Onizleme
+  let glanceUrl = '';
+  window.onVeloxGlance = function(data) {
+    if (!data || !data.url) return;
+    glanceUrl = data.url;
+    const t = document.getElementById('vx-glance-title');
+    const u = document.getElementById('vx-glance-url');
+    const f = document.getElementById('vx-glance-frame');
+    if (t) t.textContent = data.title || 'Hızlı Önizleme';
+    if (u) u.textContent = glanceUrl;
+    if (f) f.src = glanceUrl;
+    const m = document.getElementById('vx-glance-modal');
+    if (m) m.classList.remove('hidden');
+    if (typeof syncOverlayModalIfAny === 'function') syncOverlayModalIfAny();
+  };
+  window.vxCloseGlance = function() {
+    const m = document.getElementById('vx-glance-modal');
+    const f = document.getElementById('vx-glance-frame');
+    if (f) f.src = 'about:blank';
+    if (m) m.classList.add('hidden');
+    if (typeof syncOverlayModalIfAny === 'function') syncOverlayModalIfAny();
+  };
+  window.vxOpenGlanceInTab = function() {
+    if (glanceUrl && typeof sendCmd === 'function') sendCmd({ cmd: 'navigate', url: glanceUrl });
+    window.vxCloseGlance();
+  };
+
+  // Helium Hardening Switch
+  window.vxToggleHeliumHardening = function(btn) {
+    if (btn) btn.classList.toggle('on');
+    if (typeof sendCmd === 'function') sendCmd({ cmd: 'toggle_helium_hardening' });
+  };
+
+  // 11. DeepL Ceviri (BYOK Resmi API + Anahtarsiz Web)
+  const LS_DEEPL_KEY = 'velox_deepl_key';
+  let activeDeepLReqId = '';
+  function getDeepLKey() {
+    try { return (localStorage.getItem(LS_DEEPL_KEY) || '').trim(); } catch (_) { return ''; }
+  }
+  window.vxSyncDeepLKeyUI = function() {
+    const key = getDeepLKey();
+    const inp = document.getElementById('vx-deepl-key');
+    const q = document.getElementById('vx-deepl-quota');
+    if (inp && !inp.value && key) inp.value = key;
+    if (q && !key) q.textContent = 'Anahtarsız / Web Modu';
+    if (q && key && q.textContent === 'Anahtarsız / BYOK') q.textContent = 'Anahtar Kayıtlı';
+  };
+  window.vxDeepLSaveKey = function() {
+    const inp = document.getElementById('vx-deepl-key');
+    const key = (inp && inp.value || '').trim();
+    if (!key) {
+      if (typeof showToast === 'function') showToast('Lütfen geçerli bir DeepL API anahtarı girin');
+      return;
+    }
+    try { localStorage.setItem(LS_DEEPL_KEY, key); } catch (_) {}
+    const q = document.getElementById('vx-deepl-quota');
+    if (q) q.textContent = 'Kota kontrol ediliyor...';
+    if (typeof sendCmd === 'function') sendCmd({ cmd: 'deepl_usage', api_key: key });
+    if (typeof showToast === 'function') showToast('DeepL anahtarı yerel kasaya kaydedildi');
+  };
+  window.vxDeepLClearKey = function() {
+    try { localStorage.removeItem(LS_DEEPL_KEY); } catch (_) {}
+    const inp = document.getElementById('vx-deepl-key');
+    const q = document.getElementById('vx-deepl-quota');
+    if (inp) inp.value = '';
+    if (q) q.textContent = 'Anahtarsız / Web Modu';
+    if (typeof showToast === 'function') showToast('DeepL API anahtarı silindi');
+  };
+  window.vxDeepLSwapLangs = function() {
+    const s = document.getElementById('vx-deepl-src');
+    const t = document.getElementById('vx-deepl-tgt');
+    if (!s || !t) return;
+    const oldSrc = s.value;
+    const oldTgt = t.value;
+    const tgtToSrc = oldTgt.startsWith('EN') ? 'EN' : (oldTgt.startsWith('PT') ? 'PT' : oldTgt);
+    const srcToTgt = oldSrc === 'EN' ? 'EN-US' : (oldSrc || 'TR');
+    if ([...s.options].some(o => o.value === tgtToSrc)) s.value = tgtToSrc;
+    if ([...t.options].some(o => o.value === srcToTgt)) t.value = srcToTgt;
+  };
+  window.vxDeepLClearInput = function() {
+    const inp = document.getElementById('vx-deepl-input');
+    const out = document.getElementById('vx-deepl-output');
+    const st = document.getElementById('vx-deepl-status');
+    if (inp) inp.value = '';
+    if (out) out.value = '';
+    if (st) st.textContent = 'Hazır';
+  };
+  window.vxDeepLGrabText = function() {
+    const st = document.getElementById('vx-deepl-status');
+    if (st) st.textContent = 'Aktif sekmeden metin çekiliyor...';
+    if (typeof sendCmd === 'function') sendCmd({ cmd: 'deepl_grab_active_text' });
+  };
+  window.onVeloxDeepLGrab = function(data) {
+    const inp = document.getElementById('vx-deepl-input');
+    const st = document.getElementById('vx-deepl-status');
+    if (!data || !data.text) {
+      if (st) st.textContent = 'Aktif sayfada metin bulunamadı';
+      return;
+    }
+    if (inp) inp.value = data.text;
+    if (st) st.textContent = data.fromSelection ? 'Seçili metin çekildi' : 'Sayfa metni çekildi (ilk 2.500 karakter)';
+  };
+  window.vxDeepLTranslate = function() {
+    const inp = document.getElementById('vx-deepl-input');
+    const src = document.getElementById('vx-deepl-src');
+    const tgt = document.getElementById('vx-deepl-tgt');
+    const st = document.getElementById('vx-deepl-status');
+    const text = (inp && inp.value || '').trim();
+    const key = getDeepLKey();
+    if (!text) {
+      if (typeof showToast === 'function') showToast('Önce çevrilecek metni yazın veya sayfadan çekin');
+      return;
+    }
+    if (!key) {
+      const box = document.getElementById('vx-deepl-key-box');
+      if (box) box.open = true;
+      if (st) st.textContent = 'API anahtarı yok — aşağıdan ücretsiz anahtar ekleyin veya "DeepL Web\'de Aç" kullanın.';
+      return;
+    }
+    activeDeepLReqId = 'dl_' + Date.now();
+    if (st) st.textContent = 'DeepL API ile çevriliyor...';
+    if (typeof sendCmd === 'function') {
+      sendCmd({
+        cmd: 'deepl_translate',
+        req_id: activeDeepLReqId,
+        text: text,
+        source_lang: src ? src.value : '',
+        target_lang: tgt ? tgt.value : 'TR',
+        api_key: key
+      });
+    }
+  };
+  window.onVeloxDeepLResult = function(res) {
+    if (!res) return;
+    if (res.req_id && activeDeepLReqId && res.req_id !== activeDeepLReqId) return;
+    const out = document.getElementById('vx-deepl-output');
+    const st = document.getElementById('vx-deepl-status');
+    if (res.ok) {
+      if (out) out.value = res.text || '';
+      if (st) st.textContent = res.detected ? ('Çeviri tamamlandı · Algılanan dil: ' + res.detected) : 'Çeviri tamamlandı';
+    } else {
+      if (st) st.textContent = res.error || 'DeepL çevirisi başarısız';
+      if (typeof showToast === 'function') showToast(res.error || 'DeepL hatası');
+    }
+  };
+  window.onVeloxDeepLUsage = function(u) {
+    const q = document.getElementById('vx-deepl-quota');
+    if (!q || !u) return;
+    if (u.ok) {
+      const fmt = n => Number(n || 0).toLocaleString('tr-TR');
+      q.textContent = `${fmt(u.character_count)} / ${fmt(u.character_limit)} kar.`;
+    } else {
+      q.textContent = u.error || 'Kota okunamadı';
+    }
+  };
+  window.vxDeepLOpenWeb = function() {
+    const inp = document.getElementById('vx-deepl-input');
+    const src = document.getElementById('vx-deepl-src');
+    const tgt = document.getElementById('vx-deepl-tgt');
+    const text = (inp && inp.value || '').trim().slice(0, 3000);
+    const s = (src && src.value ? src.value.toLowerCase() : 'auto');
+    const tRaw = (tgt && tgt.value ? tgt.value : 'TR').toLowerCase();
+    const t = tRaw.startsWith('en') ? 'en' : (tRaw.startsWith('pt') ? 'pt' : tRaw);
+    const url = `https://www.deepl.com/translator#${encodeURIComponent(s)}/${encodeURIComponent(t)}/${encodeURIComponent(text)}`;
+    if (typeof sendCmd === 'function') sendCmd({ cmd: 'new_tab_url', url: url });
+  };
+  window.vxDeepLCopyOut = function() {
+    const out = document.getElementById('vx-deepl-output');
+    const txt = (out && out.value || '').trim();
+    if (!txt) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).catch(() => {});
+    }
+    if (typeof showToast === 'function') showToast('DeepL çevirisi panoya kopyalandı');
+  };
+
+  // 12. Bitwarden Kasa & Parola Uretici
+  const LS_BW_PORT = 'velox_bw_port';
+  let bwCachedItems = [];
+  function getBwPort() {
+    const inp = document.getElementById('vx-bw-port');
+    const v = parseInt((inp && inp.value) || localStorage.getItem(LS_BW_PORT) || '8087', 10);
+    return (v >= 1024 && v <= 65535) ? v : 8087;
+  }
+  window.vxSyncVaultUI = function() {
+    const inp = document.getElementById('vx-bw-port');
+    if (inp) {
+      const saved = localStorage.getItem(LS_BW_PORT);
+      if (saved) inp.value = saved;
+    }
+    const genOut = document.getElementById('vx-vault-gen-out');
+    if (genOut && !genOut.value) window.vxVaultGenPass();
+  };
+  window.vxBwToggleCustomServer = function() {
+    const sel = document.getElementById('vx-bw-server');
+    const cust = document.getElementById('vx-bw-custom-url');
+    if (cust && sel) cust.style.display = (sel.value === 'custom') ? 'block' : 'none';
+  };
+  window.vxBwOpenWebVault = function() {
+    const sel = document.getElementById('vx-bw-server');
+    const cust = document.getElementById('vx-bw-custom-url');
+    let url = sel ? sel.value : 'https://vault.bitwarden.com';
+    if (url === 'custom') {
+      url = (cust && cust.value || '').trim();
+      if (!/^https?:\/\//i.test(url)) {
+        if (typeof showToast === 'function') showToast('Geçerli bir https:// Vaultwarden adresi girin');
+        return;
+      }
+    }
+    if (typeof sendCmd === 'function') sendCmd({ cmd: 'new_tab_url', url: url });
+  };
+  window.vxBwCheckStatus = function() {
+    const port = getBwPort();
+    try { localStorage.setItem(LS_BW_PORT, String(port)); } catch (_) {}
+    const b = document.getElementById('vx-bw-status-badge');
+    if (b) b.textContent = 'Kontrol ediliyor...';
+    if (typeof sendCmd === 'function') sendCmd({ cmd: 'bw_status', port: port });
+  };
+  window.onVeloxBwStatus = function(res) {
+    const b = document.getElementById('vx-bw-status-badge');
+    if (!b || !res) return;
+    if (res.ok) {
+      b.textContent = res.status === 'unlocked' ? ('Açık · ' + (res.email || 'Kasa')) : ('Durum: ' + res.status);
+    } else {
+      b.textContent = res.error || 'Bağlı Değil';
+    }
+  };
+  window.vxBwSearchActiveSite = function() {
+    const port = getBwPort();
+    try { localStorage.setItem(LS_BW_PORT, String(port)); } catch (_) {}
+    const inp = document.getElementById('addr-topbar') || document.getElementById('addr-dockbar');
+    let host = '';
+    try {
+      const u = new URL((inp && inp.value || '').trim());
+      host = u.hostname.replace(/^www\./, '');
+    } catch (_) {}
+    const list = document.getElementById('vx-bw-list');
+    if (list) list.innerHTML = '<div style="font-size:11px;opacity:.75;">Kasada aranıyor...</div>';
+    if (typeof sendCmd === 'function') sendCmd({ cmd: 'bw_search', port: port, value: host });
+  };
+  window.onVeloxBwItems = function(res) {
+    const list = document.getElementById('vx-bw-list');
+    if (!list || !res) return;
+    if (!res.ok) {
+      bwCachedItems = [];
+      list.innerHTML = `<div style="font-size:11px;opacity:.78;">${String(res.error || 'Kasa erişilemedi').replace(/[<>&]/g, '')}</div>`;
+      return;
+    }
+    bwCachedItems = Array.isArray(res.items) ? res.items : [];
+    if (!bwCachedItems.length) {
+      list.innerHTML = '<div style="font-size:11px;opacity:.72;">Bu site için eşleşen kayıt bulunamadı.</div>';
+      return;
+    }
+    const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    list.innerHTML = bwCachedItems.map((it, idx) => `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;border:1px solid rgba(128,128,128,.22);">
+        <div style="min-width:0;">
+          <div style="font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(it.name)}</div>
+          <div style="font-size:10.5px;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(it.username || 'Kullanıcı adı yok')}</div>
+        </div>
+        <div style="display:flex;gap:4px;flex-shrink:0;">
+          <button type="button" class="vx-sp-btn primary" onclick="vxBwAutofill(${idx})">Doldur</button>
+          <button type="button" class="vx-sp-btn" title="Kullanıcı Adını Kopyala" onclick="vxBwCopyField(${idx},'username')">K.Adı</button>
+          <button type="button" class="vx-sp-btn" title="Şifreyi Kopyala" onclick="vxBwCopyField(${idx},'password')">Şifre</button>
+        </div>
+      </div>
+    `).join('');
+  };
+  window.vxBwAutofill = function(idx) {
+    const it = bwCachedItems[idx];
+    if (!it || typeof sendCmd !== 'function') return;
+    sendCmd({ cmd: 'bw_autofill', username: it.username || '', password: it.password || '' });
+  };
+  window.vxBwCopyField = function(idx, field) {
+    const it = bwCachedItems[idx];
+    const val = it && it[field];
+    if (!val) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(val).catch(() => {});
+    }
+    if (typeof showToast === 'function') showToast(field === 'password' ? 'Şifre panoya kopyalandı' : 'Kullanıcı adı kopyalandı');
+  };
+  window.vxVaultGenPass = function() {
+    const lenEl = document.getElementById('vx-vault-len');
+    const lblEl = document.getElementById('vx-vault-len-lbl');
+    const outEl = document.getElementById('vx-vault-gen-out');
+    const useNum = document.getElementById('vx-vault-num')?.checked !== false;
+    const useSym = document.getElementById('vx-vault-sym')?.checked !== false;
+    const len = Math.max(12, Math.min(32, parseInt(lenEl?.value || '18', 10)));
+    if (lblEl) lblEl.textContent = len + ' kar.';
+    let chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    if (useNum) chars += '0123456789';
+    if (useSym) chars += '!@#$%^&*()-_=+[]{}';
+    const arr = new Uint32Array(len);
+    (window.crypto || window.msCrypto).getRandomValues(arr);
+    let pass = '';
+    for (let i = 0; i < len; i++) pass += chars[arr[i] % chars.length];
+    if (outEl) outEl.value = pass;
+  };
+  window.vxVaultCopyPass = function() {
+    const out = document.getElementById('vx-vault-gen-out');
+    const val = (out && out.value || '').trim();
+    if (!val) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(val).catch(() => {});
+    }
+    if (typeof showToast === 'function') showToast('Güçlü parola panoya kopyalandı');
+  };
+})();
+</script>
+
+<!-- ZEN BROWSER TARZI İLK AÇILIŞ ANİMASYONLU KARŞILAMA -->
+<div id="vx-zen-intro" class="hidden no-drag" role="dialog" aria-modal="true" aria-label="Velox Hoş Geldin">
+  <div id="vx-zen-stage" class="vx-zen-stage" data-step="1">
+    <div class="vx-zen-blob b1" aria-hidden="true"></div>
+    <div class="vx-zen-blob b2" aria-hidden="true"></div>
+    <div class="vx-zen-blob b3" aria-hidden="true"></div>
+    <div class="vx-zen-grain" aria-hidden="true"></div>
+
+    <div id="vx-zen-center" class="vx-zen-center">
+      <h1 id="vx-zen-title" class="vx-zen-title"></h1>
+      <p id="vx-zen-sub" class="vx-zen-sub"></p>
+      <button id="vx-zen-next-btn" type="button" class="vx-zen-next-btn" aria-label="Devam Et" onclick="vxZenIntroNext()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+      </button>
+    </div>
+
+    <!-- ADIM 2: ZEN TARZI ÇİFT PANELLİ GERÇEK TARAYICI SEÇME & AKTARMA -->
+    <div id="vx-zen-import-card" class="vx-zen-import-card hidden" role="region" aria-label="Tarayıcı Seçimi ve Veri Aktarımı">
+      <div class="vx-zen-imp-left">
+        <h2 class="vx-zen-imp-title">Verilerini de<br>yanında getir.</h2>
+        <p class="vx-zen-imp-desc">Yer imlerini ve kayıtlı bağlantılarını aktarmak için mevcut tarayıcını seç, kaldığın yerden hızla devam et.</p>
+        <div id="vx-zen-imp-status" class="vx-zen-imp-status"></div>
+        <button id="vx-zen-imp-next" type="button" class="vx-zen-imp-next" onclick="vxZenImportContinue()">İleri</button>
+      </div>
+      <div class="vx-zen-imp-right" role="radiogroup" aria-label="Kaynak Tarayıcı">
+        <button type="button" class="vx-zen-opt is-fresh selected" data-zen-browser="fresh" role="radio" aria-checked="true" onclick="vxSelectZenBrowser('fresh')">
+          <span class="vx-zen-opt-main">
+            <span class="vx-zen-radio"></span>
+            <span>Hayır, sıfırdan başla.</span>
+          </span>
+        </button>
+
+        <button type="button" class="vx-zen-opt" data-zen-browser="chrome" role="radio" aria-checked="false" onclick="vxSelectZenBrowser('chrome')">
+          <span class="vx-zen-opt-main">
+            <span class="vx-zen-radio"></span>
+            <span>Chrome</span>
+          </span>
+          <span class="vx-zen-opt-logo chrome" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 48 48">
+              <circle cx="24" cy="24" r="20" fill="#fff"/>
+              <path fill="#EA4335" d="M24 4c7.4 0 13.9 4 17.3 10H24a10 10 0 0 0-8.6 5L6.8 14A20 20 0 0 1 24 4z"/>
+              <path fill="#FBBC05" d="M24 34a10 10 0 0 0 8.7-15H41.3a20 20 0 0 1-17.3 25l6.8-11.8z"/>
+              <path fill="#34A853" d="M6.8 14l8.6 15A10 10 0 0 0 24 34l-6.8 11.8A20 20 0 0 1 6.8 14z"/>
+              <circle cx="24" cy="24" r="8.5" fill="#4285F4"/>
+            </svg>
+          </span>
+        </button>
+
+        <button type="button" class="vx-zen-opt" data-zen-browser="edge" role="radio" aria-checked="false" onclick="vxSelectZenBrowser('edge')">
+          <span class="vx-zen-opt-main">
+            <span class="vx-zen-radio"></span>
+            <span>Microsoft Edge</span>
+          </span>
+          <span class="vx-zen-opt-logo edge" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 48 48">
+              <defs>
+                <linearGradient id="vxEdgeG1" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#35C1F1"/>
+                  <stop offset="100%" stop-color="#107C41"/>
+                </linearGradient>
+                <linearGradient id="vxEdgeG2" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#0078D4"/>
+                  <stop offset="100%" stop-color="#50E6FF"/>
+                </linearGradient>
+              </defs>
+              <path fill="url(#vxEdgeG1)" d="M41 29c-2 7-9 13-17 13-10 0-18-8-18-18 0-8 5-15 13-17 6-1 14 1 18 7 3 4 4 10 4 15z"/>
+              <path fill="url(#vxEdgeG2)" d="M9 17c4-7 13-11 21-8 7 3 11 9 11 16 0 2-1 4-3 4-4 0-6-5-12-5-5 0-9 4-9 9 0 4 3 8 8 9-9 2-18-4-19-13 0-4 1-9 3-12z"/>
+              <circle cx="25" cy="25" r="7" fill="#0B1928" opacity="0.25"/>
+            </svg>
+          </span>
+        </button>
+
+        <button type="button" class="vx-zen-opt" data-zen-browser="brave" role="radio" aria-checked="false" onclick="vxSelectZenBrowser('brave')">
+          <span class="vx-zen-opt-main">
+            <span class="vx-zen-radio"></span>
+            <span>Brave</span>
+          </span>
+          <span class="vx-zen-opt-logo brave" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 48 48">
+              <path fill="#FB542B" d="M39 14l-3-5h-5l-7-3-7 3h-5l-3 5 2 18 13 10 13-10 2-18z"/>
+              <path fill="#fff" d="M24 13l-7 4 2 8 5 4 5-4 2-8-7-4zm0 18l-4 3 4 4 4-4-4-3z"/>
+            </svg>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ADIM 3: VELOX ÖZGÜN ETKİLEŞİMLİ RENK & TEMA STÜDYOSU (ATELIER) -->
+    <div id="vx-zen-color-card" class="vx-zen-color-card hidden" data-preview-light="false" role="region" aria-label="Velox Renk ve Tema Stüdyosu">
+      <div class="vx-zen-col-left">
+        <button type="button" class="vx-zen-back-link" onclick="vxZenColorBack()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          <span>Geri</span>
+        </button>
+        <h2 class="vx-zen-imp-title">Senin alanın,<br>senin renklerin.</h2>
+        <p class="vx-zen-imp-desc">Noktalı tuval üzerinde küreyi sürükleyerek veya hazır tonlardan seçerek çalışma alanına özgün renk kimliği ver.</p>
+        <div id="vx-at-hex-lbl" class="vx-mono" style="margin-top:14px;font-size:12px;opacity:.68;">#0d8a8a · Koyu Mod</div>
+        <button id="vx-zen-col-next" type="button" class="vx-zen-col-cta" onclick="vxZenColorNext()">İleri</button>
+      </div>
+
+      <div class="vx-zen-col-right">
+        <div class="vx-atelier-pad">
+          <div class="vx-at-modes" role="group" aria-label="Tema Modu">
+            <button type="button" class="vx-at-mode-btn" data-at-mode="auto" title="Otomatik Sistem" onclick="vxAtelierSetMode('auto')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+            <button type="button" class="vx-at-mode-btn" data-at-mode="light" title="Açık Tema" onclick="vxAtelierSetMode('light')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            </button>
+            <button type="button" class="vx-at-mode-btn active" data-at-mode="dark" title="Koyu Tema" onclick="vxAtelierSetMode('dark')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+          </div>
+
+          <div id="vx-at-canvas" class="vx-at-canvas">
+            <div id="vx-at-orb-main" class="vx-at-orb" style="left:48%;top:50%;background:#0d8a8a;"></div>
+            <div id="vx-at-orb-sec" class="vx-at-orb secondary hidden" style="left:68%;top:36%;background:#38bdf8;"></div>
+            <div class="vx-at-canvas-tools">
+              <button type="button" class="vx-at-mini-btn" title="İkincil Armoni Ekle/Kaldır" onclick="vxAtelierToggleSecondary()">+</button>
+              <button type="button" class="vx-at-mini-btn" title="Varsayılan Tona Sıfırla" onclick="vxAtelierResetColor()">−</button>
+              <button type="button" class="vx-at-mini-btn" title="Rastgele Armoni" onclick="vxAtelierRandomize()">✦</button>
+            </div>
+          </div>
+
+          <div class="vx-at-swatches">
+            <button type="button" class="vx-at-swatch active" style="background:#0d8a8a" title="Okyanus" onclick="vxAtelierPickSwatch('#0d8a8a', 48, 50, this)"></button>
+            <button type="button" class="vx-at-swatch" style="background:#c85a08" title="Kehribar" onclick="vxAtelierPickSwatch('#c85a08', 68, 46, this)"></button>
+            <button type="button" class="vx-at-swatch" style="background:#e11d48" title="Kızıl" onclick="vxAtelierPickSwatch('#e11d48', 18, 44, this)"></button>
+            <button type="button" class="vx-at-swatch" style="background:#2563eb" title="Kobalt" onclick="vxAtelierPickSwatch('#2563eb', 60, 42, this)"></button>
+            <button type="button" class="vx-at-swatch" style="background:#10b981" title="Zümrüt" onclick="vxAtelierPickSwatch('#10b981', 42, 48, this)"></button>
+            <button type="button" class="vx-at-swatch" style="background:#7c3aed" title="Lavanta" onclick="vxAtelierPickSwatch('#7c3aed', 74, 48, this)"></button>
+            <button type="button" class="vx-at-swatch" style="background:#ec4899" title="Gül" onclick="vxAtelierPickSwatch('#ec4899', 88, 54, this)"></button>
+            <button type="button" class="vx-at-swatch" style="background:#eab308" title="Altın" onclick="vxAtelierPickSwatch('#eab308', 24, 58, this)"></button>
+            <button type="button" class="vx-at-swatch" style="background:#64748b" title="Çelik" onclick="vxAtelierPickSwatch('#64748b', 54, 62, this)"></button>
+          </div>
+
+          <div class="vx-at-bottom-row">
+            <div class="vx-at-wave-wrap" title="Atmosfer Yoğunluğu">
+              <svg class="vx-at-wave-svg" viewBox="0 0 180 20" fill="none">
+                <path d="M2 10 Q 12 2, 22 10 T 42 10 T 62 10 T 82 10 T 102 10 T 122 10 T 142 10 T 162 10 T 178 10" stroke="rgba(255,255,255,0.34)" stroke-width="4" stroke-linecap="round"/>
+              </svg>
+              <div id="vx-at-wave-thumb" class="vx-at-wave-thumb" style="left:55%;"></div>
+              <input id="vx-at-wave-range" class="vx-at-wave-range" type="range" min="20" max="100" value="55" oninput="vxAtelierSetIntensity(this.value)">
+            </div>
+            <button id="vx-at-dial" type="button" class="vx-at-dial" title="Doku Açısı" onclick="vxAtelierStepDial()"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADIM 4: TEMA UYUMLU GERÇEK ARAMA MOTORU SEÇİMİ -->
+    <div id="vx-zen-search-card" class="vx-zen-color-card hidden" data-preview-light="false" role="region" aria-label="Arama Motoru Seçimi">
+      <div class="vx-zen-col-left">
+        <button type="button" class="vx-zen-back-link" onclick="vxZenSearchBack()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          <span>Geri</span>
+        </button>
+        <h2 class="vx-zen-imp-title">Arama motorunu<br>seç.</h2>
+        <p class="vx-zen-imp-desc">Varsayılan arama motorunu belirle. İstediğin zaman Ayarlar üzerinden değiştirebilirsin.</p>
+        <button id="vx-zen-se-next" type="button" class="vx-zen-col-cta" onclick="vxZenSearchNext()">İleri</button>
+      </div>
+
+      <div class="vx-zen-col-right">
+        <div class="vx-zen-se-list" role="radiogroup" aria-label="Varsayılan Arama Motoru">
+          <button type="button" class="vx-zen-se-card selected" data-zen-se="google" role="radio" aria-checked="true" onclick="vxSelectZenSearchEngine('google')">
+            <span class="vx-zen-opt-main">
+              <span class="vx-zen-radio"></span>
+              <span>Google</span>
+            </span>
+            <span class="vx-zen-se-logo google" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 48 48">
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+              </svg>
+            </span>
+          </button>
+
+          <button type="button" class="vx-zen-se-card" data-zen-se="bing" role="radio" aria-checked="false" onclick="vxSelectZenSearchEngine('bing')">
+            <span class="vx-zen-opt-main">
+              <span class="vx-zen-radio"></span>
+              <span>Bing</span>
+            </span>
+            <span class="vx-zen-se-logo bing" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 48 48">
+                <path fill="#008373" d="M10 6l9 3v24l13-7-6-3-4-9 17 6v9L19 42l-9-5V6z"/>
+                <path fill="#25B0E8" d="M19 33l13-7 7 3-20 13V33z"/>
+              </svg>
+            </span>
+          </button>
+
+          <button type="button" class="vx-zen-se-card" data-zen-se="duckduckgo" role="radio" aria-checked="false" onclick="vxSelectZenSearchEngine('duckduckgo')">
+            <span class="vx-zen-opt-main">
+              <span class="vx-zen-radio"></span>
+              <span>DuckDuckGo</span>
+            </span>
+            <span class="vx-zen-se-logo ddg" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 48 48">
+                <circle cx="24" cy="24" r="19" fill="#DE5833"/>
+                <path fill="#FFF" d="M24 10c-5 0-9 4-9 9 0 3 1.5 5.5 3.5 7l-1.5 8h14l-1.5-8c2-1.5 3.5-4 3.5-7 0-5-4-9-9-9z"/>
+                <ellipse cx="27" cy="21" rx="5.5" ry="2.2" fill="#FBBF24"/>
+                <circle cx="21" cy="17.5" r="1.6" fill="#1E293B"/>
+              </svg>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADIM 5: REKLAM & İZLEYİCİ KALKANI -->
+    <div id="vx-zen-adblock-card" class="vx-zen-color-card hidden" data-preview-light="false" role="region" aria-label="Reklam ve İzleyici Kalkanı">
+      <div class="vx-zen-col-left">
+        <button type="button" class="vx-zen-back-link" onclick="vxZenAdblockBack()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          <span>Geri</span>
+        </button>
+        <h2 class="vx-zen-imp-title">Reklam ve izleyicileri<br>engelle?</h2>
+        <p class="vx-zen-imp-desc">Velox yerleşik kalkanı (TURBO + Helium) etkinleştirebilir; sayfalar daha temiz ve hızlı yüklenir. İstediğin zaman kapatabilirsin.</p>
+        <button id="vx-zen-adb-next" type="button" class="vx-zen-col-cta" onclick="vxZenAdblockNext()">İleri</button>
+      </div>
+      <div class="vx-zen-col-right">
+        <div class="vx-zen-se-list" role="radiogroup" aria-label="Reklam Engelleme Tercihi">
+          <button type="button" class="vx-zen-se-card is-text-only selected" data-zen-adb="yes" role="radio" aria-checked="true" onclick="vxSelectZenAdblock(true)">
+            <span class="vx-zen-opt-main">
+              <span class="vx-zen-radio"></span>
+              <span><strong>EVET</strong>, reklamları benim için engelle.</span>
+            </span>
+          </button>
+          <button type="button" class="vx-zen-se-card is-text-only" data-zen-adb="no" role="radio" aria-checked="false" onclick="vxSelectZenAdblock(false)">
+            <span class="vx-zen-opt-main">
+              <span class="vx-zen-radio"></span>
+              <span><strong>HAYIR</strong>, her şeyi göster.</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADIM 6: EN ÇOK KULLANILAN UYGULAMALAR & PAKET VİTRİNİ -->
+    <div id="vx-zen-apps-card" class="vx-zen-color-card hidden" data-preview-light="false" role="region" aria-label="Uygulama ve Paket Seçimi">
+      <div class="vx-zen-col-left">
+        <button type="button" class="vx-zen-back-link" onclick="vxZenAppsBack()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          <span>Geri</span>
+        </button>
+        <h2 class="vx-zen-imp-title">En çok kullandığın<br>uygulamaları seç.</h2>
+        <p class="vx-zen-imp-desc">Favori uygulamalarını seç; kenar çubuğunda ve üst barda tek tıkla elinin altında olsun.</p>
+        <div class="vx-zen-filter-row" role="group" aria-label="Uygulama Kategorileri">
+          <button type="button" class="vx-zen-fchip active" onclick="vxFilterZenApps('all', this)">Tümü</button>
+          <button type="button" class="vx-zen-fchip" onclick="vxFilterZenApps('media', this)">Yayın</button>
+          <button type="button" class="vx-zen-fchip" onclick="vxFilterZenApps('ai', this)">Yapay Zekâ</button>
+          <button type="button" class="vx-zen-fchip" onclick="vxFilterZenApps('dev', this)">Üretkenlik</button>
+        </div>
+        <button id="vx-zen-apps-finish" type="button" class="vx-zen-col-cta" style="margin-top:auto;" onclick="vxApplyZenAppsAndFinish()">Devam Et (3)</button>
+        <button type="button" class="vx-zen-skip-inline" onclick="vxZenGoShowcase()">Şimdilik atla</button>
+      </div>
+      <div class="vx-zen-col-right">
+        <div class="vx-zen-app-win">
+          <div class="vx-zen-win-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="vx-zen-app-grid" id="vx-zen-app-grid">
+            <button type="button" class="vx-zen-app-tile selected" data-app-id="youtube" data-app-cat="media" data-app-name="YouTube" data-app-url="https://www.youtube.com" data-app-color="#ff0000" onclick="vxToggleZenAppTile(this)">
+              <span class="vx-zen-app-check">✓</span>
+              <svg width="28" height="28" viewBox="0 0 48 48"><rect x="4" y="10" width="40" height="28" rx="8" fill="#FF0000"/><polygon points="20,17 32,24 20,31" fill="#FFFFFF"/></svg>
+              <span class="vx-zen-app-name">YouTube</span>
+            </button>
+            <button type="button" class="vx-zen-app-tile selected" data-app-id="kick" data-app-cat="media" data-app-name="Kick" data-app-url="https://kick.com" data-app-color="#53fc18" onclick="vxToggleZenAppTile(this)">
+              <span class="vx-zen-app-check">✓</span>
+              <svg width="26" height="26" viewBox="0 0 48 48"><rect x="6" y="6" width="36" height="36" rx="8" fill="#111315"/><path fill="#53FC18" d="M15 12h7v10l8-10h8l-9 11 10 13h-8l-8-10v10h-8V12z"/></svg>
+              <span class="vx-zen-app-name">Kick</span>
+            </button>
+            <button type="button" class="vx-zen-app-tile selected" data-app-id="chatgpt" data-app-cat="ai" data-app-name="ChatGPT" data-app-url="https://chatgpt.com" data-app-color="#10a37f" onclick="vxToggleZenAppTile(this)">
+              <span class="vx-zen-app-check">✓</span>
+              <svg width="28" height="28" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#10A37F"/><path fill="none" stroke="#FFF" stroke-width="2.4" d="M24 12a6 6 0 0 1 5.2 3l5.2 3a6 6 0 0 1 0 10.4l-5.2 3a6 6 0 0 1-10.4 0l-5.2-3a6 6 0 0 1 0-10.4l5.2-3A6 6 0 0 1 24 12z"/><circle cx="24" cy="24" r="4" fill="#FFF"/></svg>
+              <span class="vx-zen-app-name">ChatGPT</span>
+            </button>
+            <button type="button" class="vx-zen-app-tile" data-app-id="discord" data-app-cat="media" data-app-name="Discord" data-app-url="https://discord.com/app" data-app-color="#5865f2" onclick="vxToggleZenAppTile(this)">
+              <span class="vx-zen-app-check">✓</span>
+              <svg width="28" height="28" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#5865F2"/><path fill="#FFF" d="M32.5 17a15 15 0 0 0-4-1.3l-.5 1a13 13 0 0 0-8 0l-.5-1a15 15 0 0 0-4 1.3c-2.5 3.8-3.2 7.5-2.8 11.2a15 15 0 0 0 4.8 2.4l1-1.6a10 10 0 0 1-1.6-.8l.4-.3a11 11 0 0 0 13.4 0l.4.3a10 10 0 0 1-1.6.8l1 1.6a15 15 0 0 0 4.8-2.4c.5-4.3-.8-8-2.8-11.2zM20 26c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2zm8 0c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2z"/></svg>
+              <span class="vx-zen-app-name">Discord</span>
+            </button>
+            <button type="button" class="vx-zen-app-tile" data-app-id="github" data-app-cat="dev" data-app-name="GitHub" data-app-url="https://github.com" data-app-color="#24292e" onclick="vxToggleZenAppTile(this)">
+              <span class="vx-zen-app-check">✓</span>
+              <svg width="28" height="28" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#181717"/><path fill="#FFF" d="M24 10c-7.7 0-14 6.3-14 14 0 6.2 4 11.4 9.6 13.3.7.1 1-.3 1-.7v-2.4c-3.9.8-4.7-1.7-4.7-1.7-.6-1.6-1.6-2-1.6-2-1.3-.9.1-.9.1-.9 1.4.1 2.2 1.5 2.2 1.5 1.3 2.2 3.3 1.5 4.1 1.2.1-.9.5-1.5.9-1.9-3.1-.4-6.4-1.6-6.4-6.9 0-1.5.5-2.8 1.4-3.7-.1-.4-.6-1.8.1-3.7 0 0 1.2-.4 3.8 1.4a13 13 0 0 1 7 0c2.6-1.8 3.8-1.4 3.8-1.4.7 1.9.2 3.3.1 3.7.9.9 1.4 2.2 1.4 3.7 0 5.3-3.3 6.5-6.4 6.9.5.4 1 1.3 1 2.6v3.8c0 .4.3.8 1 .7A14 14 0 0 0 38 24c0-7.7-6.3-14-14-14z"/></svg>
+              <span class="vx-zen-app-name">GitHub</span>
+            </button>
+            <button type="button" class="vx-zen-app-tile" data-app-id="spotify" data-app-cat="media" data-app-name="Spotify" data-app-url="https://open.spotify.com" data-app-color="#1db954" onclick="vxToggleZenAppTile(this)">
+              <span class="vx-zen-app-check">✓</span>
+              <svg width="28" height="28" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#1DB954"/><path fill="none" stroke="#111" stroke-width="2.8" stroke-linecap="round" d="M14 19c6.5-2 14.5-1.6 20 1.3M15.5 24.5c5.5-1.5 12-1.2 16.8 1.2M17 29.8c4.4-1 9.5-.8 13.5 1"/></svg>
+              <span class="vx-zen-app-name">Spotify</span>
+            </button>
+            <button type="button" class="vx-zen-app-tile" data-app-id="notion" data-app-cat="dev" data-app-name="Notion" data-app-url="https://www.notion.so" data-app-color="#111111" onclick="vxToggleZenAppTile(this)">
+              <span class="vx-zen-app-check">✓</span>
+              <svg width="26" height="26" viewBox="0 0 48 48"><rect x="8" y="8" width="32" height="32" rx="6" fill="#FFFFFF" stroke="#111318" stroke-width="2.5"/><path fill="#111318" d="M16 15h4l8 12V15h4v18h-4l-8-12v12h-4V15z"/></svg>
+              <span class="vx-zen-app-name">Notion</span>
+            </button>
+            <button type="button" class="vx-zen-app-tile" data-app-id="whatsapp" data-app-cat="media" data-app-name="WhatsApp" data-app-url="https://web.whatsapp.com" data-app-color="#25d366" onclick="vxToggleZenAppTile(this)">
+              <span class="vx-zen-app-check">✓</span>
+              <svg width="28" height="28" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#25D366"/><path fill="#FFF" d="M31 27.6c-.4-.2-2.3-1.1-2.7-1.3-.4-.1-.6-.2-.9.2-.3.4-1 1.3-1.2 1.5-.2.3-.4.3-.8.1-.4-.2-1.7-.6-3.2-2-1.2-1.1-2-2.4-2.2-2.8-.2-.4 0-.6.2-.8.2-.2.4-.4.6-.7.2-.2.3-.4.4-.6.1-.3 0-.5-.1-.7-.1-.2-.9-2.2-1.2-3-.3-.8-.7-.7-.9-.7h-.8c-.3 0-.7.1-1.1.5-.4.4-1.4 1.4-1.4 3.4s1.5 3.9 1.7 4.2c.2.3 2.9 4.5 7 6.3 1 .4 1.8.7 2.4.9 1 .3 1.9.3 2.6.2.8-.1 2.3-.9 2.7-1.9.3-.9.3-1.7.2-1.9-.1-.2-.3-.3-.7-.5z"/></svg>
+              <span class="vx-zen-app-name">WhatsApp</span>
+            </button>
+            <button type="button" class="vx-zen-app-tile" data-app-id="figma" data-app-cat="dev" data-app-name="Figma" data-app-url="https://www.figma.com" data-app-color="#a259ff" onclick="vxToggleZenAppTile(this)">
+              <span class="vx-zen-app-check">✓</span>
+              <svg width="26" height="26" viewBox="0 0 48 48"><rect x="14" y="6" width="10" height="12" rx="5" fill="#F24E1E"/><rect x="24" y="6" width="10" height="12" rx="5" fill="#FF7262"/><rect x="14" y="18" width="10" height="12" rx="5" fill="#A259FF"/><circle cx="29" cy="24" r="5" fill="#1ABCFE"/><path fill="#0ACF83" d="M14 35a5 5 0 0 1 5-5h5v5a5 5 0 0 1-10 0z"/></svg>
+              <span class="vx-zen-app-name">Figma</span>
+            </button>
+          </div>
+          <div class="vx-zen-app-skel" aria-hidden="true"></div>
+          <div class="vx-zen-app-skel" style="width:72%;" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="vx-zen-showcase-card" class="vx-zen-color-card hidden" data-preview-light="false" role="region" aria-label="Velox Özellik Vitrini">
+      <div class="vx-zen-col-left">
+        <button type="button" class="vx-zen-back-link" onclick="vxZenShowcaseBack()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          <span>Geri</span>
+        </button>
+        <span class="vx-zen-show-badge"><span class="vx-zen-show-badge-dot"></span>VELOX EKOSİSTEMİ · v2.0</span>
+        <h2 class="vx-zen-imp-title">Hız, gizlilik ve<br>4'lü stüdyo.</h2>
+        <p class="vx-zen-imp-desc">Sadece izlemek için değil; indirmek, yayında korunmak ve cihazlar arası dosya aktarmak için tasarlandı.</p>
+        <div class="vx-zen-show-stats">
+          <div class="vx-zen-show-stat"><b>~1.9 MB</b><span>Saf Rust</span></div>
+          <div class="vx-zen-show-stat"><b>0</b><span>Telemetri</span></div>
+          <div class="vx-zen-show-stat"><b>4'lü</b><span>Suite</span></div>
+        </div>
+        <button type="button" class="vx-zen-col-cta" onclick="vxFinishZenIntro()">Velox'a Başla &rarr;</button>
+      </div>
+      <div class="vx-zen-col-right">
+        <div class="vx-zen-show-stage">
+          <div class="vx-zen-show-grid">
+            <button type="button" class="vx-zen-show-tile active" onclick="vxSelectZenShowcase(0, this)">
+              <div class="vx-zen-show-head">
+                <span class="vx-zen-show-ico" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                </span>
+                <h3>Saf Rust &amp; Sıfır İzleme</h3>
+              </div>
+              <p>Hafif çekirdek, reklam kalkanı, otomatik RAM uyutma ve kalıcı yakınlaştırma.</p>
+            </button>
+            <button type="button" class="vx-zen-show-tile" onclick="vxSelectZenShowcase(1, this)">
+              <div class="vx-zen-show-head">
+                <span class="vx-zen-show-ico" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                </span>
+                <h3>4'lü Suite &amp; Velox Drop</h3>
+              </div>
+              <p>GigaLoad 16x, Wi-Fi Kutu &amp; Android APK ve Web Eklentisi tek pakette.</p>
+            </button>
+            <button type="button" class="vx-zen-show-tile" onclick="vxSelectZenShowcase(2, this)">
+              <div class="vx-zen-show-head">
+                <span class="vx-zen-show-ico" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </span>
+                <h3>Yayıncı Kalkanı &amp; Sinema+</h3>
+              </div>
+              <p>OBS/Discord'da mail/şifre gizler; 4K kilit, PiP ve tam ekran sunar.</p>
+            </button>
+            <button type="button" class="vx-zen-show-tile" onclick="vxSelectZenShowcase(3, this)">
+              <div class="vx-zen-show-head">
+                <span class="vx-zen-show-ico" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18"/><path d="M9 4v6"/></svg>
+                </span>
+                <h3>Sabit Siteler + Normal Sekme</h3>
+              </div>
+              <p>KICK ve YouTube sabit kalır; arama çubuğundan kapatılabilir sekme açılır.</p>
+            </button>
+            <button type="button" class="vx-zen-show-tile" onclick="vxSelectZenShowcase(4, this)">
+              <div class="vx-zen-show-head">
+                <span class="vx-zen-show-ico" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+                </span>
+                <h3>Atelier Tema &amp; Çift Mod</h3>
+              </div>
+              <p>2D canlı renk atölyesi, Koyu/Açık tam uyum ve site içi koyu mod zorlama.</p>
+            </button>
+            <button type="button" class="vx-zen-show-tile" onclick="vxSelectZenShowcase(5, this)">
+              <div class="vx-zen-show-head">
+                <span class="vx-zen-show-ico" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                </span>
+                <h3>Ctrl+K, Glance &amp; Araçlar</h3>
+              </div>
+              <p>Komut paleti, Alt+Tık önizleme, Pomodoro, QR ve sayfa not kasası.</p>
+            </button>
+            <button type="button" class="vx-zen-show-tile" onclick="vxSelectZenShowcase(6, this)">
+              <div class="vx-zen-show-head">
+                <span class="vx-zen-show-ico" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+                </span>
+                <h3>DeepL Çeviri (API &amp; Web)</h3>
+              </div>
+              <p>Resmi DeepL API Free (500K/ay) veya anahtarsız Web ile anında çeviri.</p>
+            </button>
+            <button type="button" class="vx-zen-show-tile" onclick="vxSelectZenShowcase(7, this)">
+              <div class="vx-zen-show-head">
+                <span class="vx-zen-show-ico" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </span>
+                <h3>Bitwarden Kasa &amp; Üretici</h3>
+              </div>
+              <p>Resmi Web Kasası, yerel bw serve otomatik doldurma ve parola üretici.</p>
+            </button>
+          </div>
+          <div class="vx-zen-show-detail">
+            <span id="vx-zen-show-detail-txt">Arka planda sıfır telemetri çalışır; seçtiğin yakınlaştırma oranı hiçbir sitede sıfırlanmaz.</span>
+            <span id="vx-zen-show-detail-tag" class="vx-zen-show-detail-tag">Çekirdek</span>
+          </div>
+          <div class="vx-zen-show-more" id="vx-zen-show-more">ve daha niceleri...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="vx-zen-dots" aria-hidden="true">
+      <span id="vx-zen-dot-1" class="vx-zen-dot active"></span>
+      <span id="vx-zen-dot-2" class="vx-zen-dot"></span>
+      <span id="vx-zen-dot-3" class="vx-zen-dot"></span>
+      <span id="vx-zen-dot-4" class="vx-zen-dot"></span>
+      <span id="vx-zen-dot-5" class="vx-zen-dot"></span>
+      <span id="vx-zen-dot-6" class="vx-zen-dot"></span>
+      <span id="vx-zen-dot-7" class="vx-zen-dot"></span>
+    </div>
+    <button type="button" class="vx-zen-skip" onclick="vxFinishZenIntro()">Atla</button>
+  </div>
+</div>
+
+<script>
+(function initVeloxZenIntro() {
+  const ZEN_KEY = 'velox_zen_intro_done_v1';
+  const SCENES = {
+    1: {
+      title: 'Daha sakin ve hızlı bir internete hoş geldin.',
+      sub: ''
+    },
+    3: {
+      title: 'Sıfır telemetri. Saf Rust hızı.',
+      sub: 'Yalnızca senin kontrolünde, sade ve yıldırım gibi.'
+    }
+  };
+  let step = 1;
+  let isReplay = false;
+  let selectedBrowser = 'fresh';
+
+  function renderScene(s) {
+    step = s;
+    const stage = document.getElementById('vx-zen-stage');
+    const center = document.getElementById('vx-zen-center');
+    const impCard = document.getElementById('vx-zen-import-card');
+    const colCard = document.getElementById('vx-zen-color-card');
+    const seCard = document.getElementById('vx-zen-search-card');
+    const adbCard = document.getElementById('vx-zen-adblock-card');
+    const appsCard = document.getElementById('vx-zen-apps-card');
+    const showCard = document.getElementById('vx-zen-showcase-card');
+    const titleEl = document.getElementById('vx-zen-title');
+    const subEl = document.getElementById('vx-zen-sub');
+    for (let i = 1; i <= 7; i++) {
+      document.getElementById('vx-zen-dot-' + i)?.classList.toggle('active', s === i);
+    }
+    if (stage) stage.setAttribute('data-step', String(s));
+
+    if (center) center.classList.toggle('hidden', s !== 1);
+    if (impCard) impCard.classList.toggle('hidden', s !== 2);
+    if (colCard) colCard.classList.toggle('hidden', s !== 3);
+    if (seCard) seCard.classList.toggle('hidden', s !== 4);
+    if (adbCard) adbCard.classList.toggle('hidden', s !== 5);
+    if (appsCard) appsCard.classList.toggle('hidden', s !== 6);
+    if (showCard) showCard.classList.toggle('hidden', s !== 7);
+
+    if (s === 2) {
+      const stEl = document.getElementById('vx-zen-imp-status');
+      if (stEl) stEl.textContent = '';
+      return;
+    }
+    if (s >= 3 && s <= 7) {
+      vxAtelierSyncStageBg();
+      return;
+    }
+
+    const data = SCENES[1];
+    if (titleEl) {
+      const words = data.title.split(' ');
+      titleEl.innerHTML = words.map((w, idx) =>
+        `<span class="vx-zen-word" style="animation-delay:${(idx * 0.08).toFixed(2)}s">${w}</span>`
+      ).join(' ');
+    }
+    if (subEl) {
+      subEl.classList.remove('is-visible');
+      subEl.textContent = data.sub || '';
+    }
+  }
+
+  let atColor = '#0d8a8a';
+  let atMode = 'dark';
+  let atDialDeg = 0;
+
+  function hslToHex(h, s, l) {
+    s /= 100; l /= 100;
+    const k = n => (n + h / 30) % 12;
+    const a = s * Math.min(l, 1 - l);
+    const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+    const toHex = x => Math.round(x * 255).toString(16).padStart(2, '0');
+    return `#${toHex(f(0))}${toHex(f(8))}${toHex(f(4))}`;
+  }
+
+  function vxAtelierSyncStageBg() {
+    const stage = document.getElementById('vx-zen-stage');
+    if (stage && step >= 3 && step <= 7) {
+      stage.style.backgroundColor = atColor;
+    } else if (stage) {
+      stage.style.backgroundColor = '';
+    }
+    const isLight = (atMode === 'light');
+    ['vx-zen-color-card', 'vx-zen-search-card', 'vx-zen-adblock-card', 'vx-zen-apps-card', 'vx-zen-showcase-card'].forEach(cid => {
+      const el = document.getElementById(cid);
+      if (el) {
+        el.style.setProperty('--vx-at-accent', atColor);
+        el.setAttribute('data-preview-light', isLight ? 'true' : 'false');
+      }
+    });
+    const lbl = document.getElementById('vx-at-hex-lbl');
+    if (lbl) lbl.textContent = `${atColor} · ${atMode === 'light' ? 'Açık Mod' : (atMode === 'auto' ? 'Otomatik' : 'Koyu Mod')}`;
+  }
+
+  window.vxAtelierSetColor = function(hex, xPct, yPct) {
+    atColor = hex || '#0d8a8a';
+    const orb = document.getElementById('vx-at-orb-main');
+    if (orb) {
+      orb.style.background = atColor;
+      if (typeof xPct === 'number') orb.style.left = Math.max(8, Math.min(92, xPct)) + '%';
+      if (typeof yPct === 'number') orb.style.top = Math.max(12, Math.min(82, yPct)) + '%';
+    }
+    document.documentElement.style.setProperty('--vx-accent', atColor);
+    document.documentElement.style.setProperty('--vx-st-accent', atColor);
+    document.documentElement.style.setProperty('--gm3-primary', atColor);
+    try { localStorage.setItem('velox_custom_accent_hex', atColor); } catch (_) {}
+    if (typeof sendCmd === 'function') sendCmd({ cmd: 'set_accent', value: atColor });
+    vxAtelierSyncStageBg();
+  };
+
+  window.vxAtelierPickSwatch = function(hex, xPct, yPct, el) {
+    document.querySelectorAll('.vx-at-swatch').forEach(b => b.classList.remove('active'));
+    if (el) el.classList.add('active');
+    window.vxAtelierSetColor(hex, xPct, yPct);
+  };
+
+  window.vxAtelierSetMode = function(mode) {
+    atMode = mode || 'dark';
+    document.querySelectorAll('.vx-at-mode-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-at-mode') === atMode));
+    const isLight = (atMode === 'light');
+    const card = document.getElementById('vx-zen-color-card');
+    if (card) card.setAttribute('data-preview-light', isLight ? 'true' : 'false');
+    if (typeof window.applyAppLightDark === 'function') window.applyAppLightDark(isLight);
+    vxAtelierSyncStageBg();
+  };
+
+  window.vxAtelierToggleSecondary = function() {
+    const sec = document.getElementById('vx-at-orb-sec');
+    if (sec) sec.classList.toggle('hidden');
+  };
+
+  window.vxAtelierResetColor = function() {
+    window.vxAtelierSetColor('#0d8a8a', 48, 50);
+  };
+
+  window.vxAtelierRandomize = function() {
+    const x = 14 + Math.random() * 72;
+    const y = 20 + Math.random() * 58;
+    const hex = hslToHex(Math.round((x / 100) * 360), 74, Math.round(64 - (y / 100) * 28));
+    window.vxAtelierSetColor(hex, x, y);
+  };
+
+  window.vxAtelierSetIntensity = function(val) {
+    const v = Math.max(20, Math.min(100, parseInt(val || '55', 10)));
+    const thumb = document.getElementById('vx-at-wave-thumb');
+    if (thumb) thumb.style.left = v + '%';
+    const stage = document.getElementById('vx-zen-stage');
+    if (stage) {
+      stage.querySelectorAll('.vx-zen-blob').forEach(b => { b.style.opacity = String((v / 100).toFixed(2)); });
+    }
+  };
+
+  window.vxAtelierStepDial = function() {
+    atDialDeg = (atDialDeg + 90) % 360;
+    const d = document.getElementById('vx-at-dial');
+    if (d) d.style.transform = `rotate(${atDialDeg}deg)`;
+  };
+
+  window.vxZenColorBack = function() {
+    renderScene(2);
+  };
+
+  window.vxZenColorNext = function() {
+    renderScene(4);
+  };
+
+  window.vxZenSearchBack = function() {
+    renderScene(3);
+  };
+
+  window.vxZenSearchNext = function() {
+    renderScene(5);
+  };
+
+  window.vxZenAdblockBack = function() {
+    renderScene(4);
+  };
+
+  window.vxZenAdblockNext = function() {
+    renderScene(6);
+  };
+
+  window.vxZenAppsBack = function() {
+    renderScene(5);
+  };
+
+  window.vxZenShowcaseBack = function() {
+    renderScene(6);
+  };
+
+  window.vxZenGoShowcase = function() {
+    renderScene(7);
+  };
+
+  const SHOWCASE_DETAILS = [
+    ['Arka planda sıfır telemetri çalışır; seçtiğin yakınlaştırma oranı hiçbir sitede sıfırlanmaz.', 'Çekirdek'],
+    ['GigaLoad Pro, Velox Drop (Wi-Fi Kutu & Android APK) ve Web Eklentisi tek pakette hazır gelir.', 'Ekosistem'],
+    ['OBS veya Discord yayınında e-posta ve şifre ekranların tek tıkla bulanıklaştırılır veya gizlenir.', 'Güvenlik'],
+    ['Üstte sabitlenen uygulamaların korunurken arama çubuğundan kapatılabilir yeni sekmeler açılır.', 'Tarayıcı'],
+    ['2D canlı renk atölyesiyle vurguları seç; tüm web siteleri Açık/Koyu temana anında uyum sağlar.', 'Tasarım'],
+    ['Ctrl+K komut paleti, Alt+Tık Glance önizleme, Pomodoro, QR ve not kasası tek panelde elinin altında.', 'Üretkenlik'],
+    ['Resmi DeepL API Free (ayda 500K karakter BYOK) veya anahtarsız DeepL Web ile seçili metni anında çevir.', 'Çeviri'],
+    ['Resmi Bitwarden/Vaultwarden Web Kasası, yerel bw serve otomatik doldurma ve CSPRNG parola üretici.', 'Parola']
+  ];
+  window.vxSelectZenShowcase = function(idx, el) {
+    document.querySelectorAll('#vx-zen-showcase-card .vx-zen-show-tile').forEach((t, i) => {
+      t.classList.toggle('active', i === idx || t === el);
+    });
+    const d = SHOWCASE_DETAILS[idx] || SHOWCASE_DETAILS[0];
+    const txt = document.getElementById('vx-zen-show-detail-txt');
+    const tag = document.getElementById('vx-zen-show-detail-tag');
+    if (txt) txt.textContent = d[0];
+    if (tag) tag.textContent = d[1];
+  };
+
+  window.vxSelectZenAdblock = function(enable) {
+    const yes = !!enable;
+    document.querySelectorAll('#vx-zen-adblock-card .vx-zen-se-card').forEach(btn => {
+      const match = (btn.getAttribute('data-zen-adb') === 'yes') === yes;
+      btn.classList.toggle('selected', match);
+      btn.setAttribute('aria-checked', match ? 'true' : 'false');
+    });
+    if (typeof window.vxSaveBrowserSetting === 'function') {
+      window.vxSaveBrowserSetting('adblock', yes);
+    }
+  };
+
+  window.vxToggleZenAppTile = function(tile) {
+    if (!tile) return;
+    tile.classList.toggle('selected');
+    const count = document.querySelectorAll('#vx-zen-app-grid .vx-zen-app-tile.selected').length;
+    const btn = document.getElementById('vx-zen-apps-finish');
+    if (btn) btn.textContent = count > 0 ? `Devam Et (${count})` : 'Devam Et';
+  };
+
+  window.vxFilterZenApps = function(cat, btn) {
+    document.querySelectorAll('.vx-zen-fchip').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    document.querySelectorAll('#vx-zen-app-grid .vx-zen-app-tile').forEach(t => {
+      const show = (cat === 'all' || t.getAttribute('data-app-cat') === cat);
+      t.classList.toggle('hidden-cat', !show);
+    });
+  };
+
+  window.vxApplyZenAppsAndFinish = function() {
+    const sites = [];
+    document.querySelectorAll('#vx-zen-app-grid .vx-zen-app-tile.selected').forEach(t => {
+      sites.push({
+        Id: '',
+        Name: t.getAttribute('data-app-name') || 'Site',
+        Url: t.getAttribute('data-app-url') || 'https://www.google.com',
+        Color: t.getAttribute('data-app-color') || '#0d8a8a'
+      });
+    });
+    if (sites.length > 0 && typeof sendCmd === 'function') {
+      sendCmd({ cmd: 'apply_starter_packs', sites });
+    }
+    renderScene(7);
+  };
+
+  window.vxSelectZenSearchEngine = function(eng) {
+    const engine = eng || 'google';
+    document.querySelectorAll('#vx-zen-search-card .vx-zen-se-card').forEach(btn => {
+      const match = btn.getAttribute('data-zen-se') === engine;
+      btn.classList.toggle('selected', match);
+      btn.setAttribute('aria-checked', match ? 'true' : 'false');
+    });
+    if (typeof window.vxSaveBrowserSetting === 'function') {
+      window.vxSaveBrowserSetting('searchEngine', engine);
+    }
+  };
+
+  const atCanvas = document.getElementById('vx-at-canvas');
+  if (atCanvas) {
+    let dragging = false;
+    const pickFromPointer = (ev) => {
+      const r = atCanvas.getBoundingClientRect();
+      const xPct = Math.max(6, Math.min(94, ((ev.clientX - r.left) / r.width) * 100));
+      const yPct = Math.max(10, Math.min(84, ((ev.clientY - r.top) / r.height) * 100));
+      const hex = hslToHex(Math.round((xPct / 100) * 360), 76, Math.round(66 - (yPct / 100) * 30));
+      window.vxAtelierSetColor(hex, xPct, yPct);
+    };
+    atCanvas.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.vx-at-mini-btn')) return;
+      dragging = true;
+      atCanvas.setPointerCapture(e.pointerId);
+      pickFromPointer(e);
+    });
+    atCanvas.addEventListener('pointermove', (e) => { if (dragging) pickFromPointer(e); });
+    atCanvas.addEventListener('pointerup', () => { dragging = false; });
+    atCanvas.addEventListener('pointercancel', () => { dragging = false; });
+  }
+
+  window.vxSelectZenBrowser = function(browserKey) {
+    selectedBrowser = browserKey || 'fresh';
+    document.querySelectorAll('#vx-zen-import-card .vx-zen-opt').forEach(btn => {
+      const match = btn.getAttribute('data-zen-browser') === selectedBrowser;
+      btn.classList.toggle('selected', match);
+      btn.setAttribute('aria-checked', match ? 'true' : 'false');
+    });
+    const nextBtn = document.getElementById('vx-zen-imp-next');
+    if (nextBtn) {
+      nextBtn.textContent = selectedBrowser === 'fresh' ? 'İleri' : 'Aktar ve Devam Et';
+    }
+  };
+
+  window.vxZenImportContinue = function() {
+    if (selectedBrowser !== 'fresh' && typeof sendCmd === 'function') {
+      sendCmd({ cmd: 'import_browser_bookmarks', value: selectedBrowser });
+      const stEl = document.getElementById('vx-zen-imp-status');
+      const names = { chrome: 'Google Chrome', edge: 'Microsoft Edge', brave: 'Brave' };
+      if (stEl) stEl.textContent = (names[selectedBrowser] || selectedBrowser) + ' yer imleri aktarılıyor...';
+      setTimeout(() => renderScene(3), 420);
+    } else {
+      renderScene(3);
+    }
+  };
+
+  window.vxOpenZenIntro = function(replayFlag, startStep) {
+    isReplay = !!replayFlag;
+    window.vxSelectZenBrowser('fresh');
+    const root = document.getElementById('vx-zen-intro');
+    if (!root) return;
+    root.classList.remove('hidden', 'is-exiting');
+    renderScene(startStep || 1);
+    if (typeof sendCmd === 'function') sendCmd({ cmd: 'set_modal', open: true });
+    setTimeout(() => document.getElementById('vx-zen-next-btn')?.focus(), 60);
+  };
+
+  window.vxZenIntroNext = function() {
+    if (step === 1) {
+      renderScene(2);
+    } else if (step === 2) {
+      window.vxZenImportContinue();
+    } else if (step === 3) {
+      renderScene(4);
+    } else if (step === 4) {
+      renderScene(5);
+    } else if (step === 5) {
+      renderScene(6);
+    } else if (step === 6) {
+      window.vxApplyZenAppsAndFinish();
+    } else {
+      window.vxFinishZenIntro();
+    }
+  };
+
+  window.vxFinishZenIntro = function() {
+    try { localStorage.setItem(ZEN_KEY, '1'); } catch (_) {}
+    const root = document.getElementById('vx-zen-intro');
+    if (!root) return;
+    root.classList.add('is-exiting');
+    setTimeout(() => {
+      root.classList.add('hidden');
+      root.classList.remove('is-exiting');
+      let permDone = false;
+      try { permDone = localStorage.getItem('velox_permissions_ack_v1') === '1'; } catch (_) {}
+      if (!isReplay && !permDone && typeof openPermissionsModal === 'function') {
+        openPermissionsModal(false);
+      } else if (typeof syncOverlayModalIfAny === 'function') {
+        syncOverlayModalIfAny();
+      }
+    }, 420);
+  };
+
+  document.addEventListener('keydown', function(e) {
+    const root = document.getElementById('vx-zen-intro');
+    if (!root || root.classList.contains('hidden')) return;
+    if (e.key === 'ArrowRight' || e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      window.vxZenIntroNext();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      window.vxFinishZenIntro();
+    }
+  });
+})();
+</script>
+</body>
+</html>

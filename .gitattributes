@@ -1,0 +1,9 @@
+# Force GitHub Linguist to recognize Velox as a Rust project
+*.html linguist-vendored
+*.htm linguist-vendored
+docs/** linguist-documentation
+suite/** linguist-vendored
+extensions/** linguist-vendored
+themes/** linguist-vendored
+tasarim_secimi/** linguist-vendored
+rust_v2/src/ui/** linguist-vendored

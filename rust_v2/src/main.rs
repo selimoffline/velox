@@ -2,11 +2,19 @@
 #![recursion_limit = "256"]
 
 mod config;
+mod parsers;
 mod player;
+mod security;
 mod sysmon;
 
 use config::{app_dir, load_settings, save_settings, AppSettings, CustomSite, SportWatchItem};
+use parsers::{collect_bookmarks_from_json, parse_cookies_payload};
 use player::MpvRunner;
+use security::{
+    is_blocked_scheme, is_sensitive_url, sanitize_color, sanitize_font, sanitize_http_url,
+    sanitize_quality, sanitize_rate, sanitize_ui_density, sanitize_ui_radius, sanitize_ui_style,
+    url_encode_query,
+};
 use serde::Deserialize;
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -71,7 +79,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     WS_CLIPCHILDREN, WS_OVERLAPPEDWINDOW, WS_POPUP,
 };
 
-const UI_HTML: &str = include_str!("ui.html");
+const UI_HTML: &str = include_str!(concat!(env!("OUT_DIR"), "/ui.html"));
 const APPLE_THEME_JS: &str = include_str!("apple_theme.js");
 const TAB_HELPER_JS: &str = include_str!("tab_helper.js");
 
@@ -198,123 +206,6 @@ fn with_state<F: FnOnce(&Rc<RefCell<AppState>>)>(f: F) {
     });
 }
 
-fn is_blocked_scheme(raw: &str) -> bool {
-    let lower = raw.trim().to_ascii_lowercase();
-    let blocked = [
-        "javascript:",
-        "file:",
-        "data:",
-        "vbscript:",
-        "edge:",
-        "about:",
-        "blob:",
-    ];
-    if blocked.iter().any(|s| lower.starts_with(s)) {
-        return true;
-    }
-    if lower.contains("://") && !lower.starts_with("http://") && !lower.starts_with("https://") {
-        return true;
-    }
-    false
-}
-
-fn sanitize_http_url(raw: &str) -> Option<String> {
-    let cleaned: String = raw
-        .trim()
-        .chars()
-        .filter(|c| !c.is_control())
-        .collect();
-    if cleaned.is_empty() || is_blocked_scheme(&cleaned) {
-        return None;
-    }
-    let lower = cleaned.to_ascii_lowercase();
-    if lower.starts_with("http://") || lower.starts_with("https://") {
-        Some(cleaned)
-    } else if cleaned.contains('.') && !cleaned.contains(' ') {
-        Some(format!("https://{cleaned}"))
-    } else {
-        None
-    }
-}
-
-fn sanitize_quality(raw: &str) -> &'static str {
-    match raw.trim() {
-        "max" => "max",
-        "hd2160" => "hd2160",
-        "hd1440" => "hd1440",
-        "hd1080" => "hd1080",
-        "hd720" => "hd720",
-        "auto" => "auto",
-        "2160p" => "2160p",
-        "1440p" => "1440p",
-        "1080p" => "1080p",
-        "720p" => "720p",
-        "480p" => "480p",
-        "360p" => "360p",
-        _ => "max",
-    }
-}
-
-fn sanitize_color(raw: &str) -> String {
-    let t = raw.trim();
-    if let Some(hex) = t.strip_prefix('#') {
-        if (hex.len() == 3 || hex.len() == 6) && hex.chars().all(|c| c.is_ascii_hexdigit()) {
-            return format!("#{hex}");
-        }
-    }
-    "#0a84ff".to_string()
-}
-
-fn sanitize_font(raw: &str) -> &'static str {
-    match raw.trim() {
-        "system" => "system",
-        "segoe" => "segoe",
-        "mono" => "mono",
-        "serif" => "serif",
-        "rounded" => "rounded",
-        _ => "system",
-    }
-}
-
-fn sanitize_rate(raw: &str) -> &'static str {
-    match raw.trim() {
-        "1.0" => "1.0",
-        "1.25" => "1.25",
-        "1.5" => "1.5",
-        "1.75" => "1.75",
-        "2.0" => "2.0",
-        _ => "1.0",
-    }
-}
-
-fn sanitize_ui_style(raw: &str) -> &'static str {
-    match raw.trim() {
-        "macos" => "macos",
-        "android" => "android",
-        "fluent" => "fluent",
-        "oled" => "oled",
-        _ => "macos",
-    }
-}
-
-fn sanitize_ui_radius(raw: &str) -> &'static str {
-    match raw.trim() {
-        "sharp" => "sharp",
-        "standard" => "standard",
-        "pill" => "pill",
-        _ => "standard",
-    }
-}
-
-fn sanitize_ui_density(raw: &str) -> &'static str {
-    match raw.trim() {
-        "compact" => "compact",
-        "normal" => "normal",
-        "touch" => "touch",
-        _ => "normal",
-    }
-}
-
 fn build_prefs_json(s: &AppSettings) -> String {
     serde_json::json!({
         "quality": sanitize_quality(&s.quality_lock),
@@ -337,55 +228,6 @@ fn build_prefs_json(s: &AppSettings) -> String {
         "sportWatchlist": s.sport_watchlist
     })
     .to_string()
-}
-
-fn is_sensitive_url(url: &str) -> bool {
-    let lower = url.trim().to_ascii_lowercase();
-    if lower.is_empty() {
-        return false;
-    }
-    const SENSITIVE_PATTERNS: &[&str] = &[
-        "accounts.google.",
-        "mail.google.",
-        "myaccount.google.",
-        "drive.google.",
-        "contacts.google.",
-        "messages.google.",
-        "outlook.live.",
-        "outlook.office",
-        "mail.yahoo.",
-        "proton.me",
-        "mail.proton",
-        "web.whatsapp.com",
-        "web.telegram.org",
-        "discord.com/channels/@me",
-        "turkiye.gov.tr",
-        "giris.turkiye.gov.tr",
-        "garantibbva",
-        "isbank.com.tr",
-        "akbank.com",
-        "yapikredi.com.tr",
-        "ziraatbank.com.tr",
-        "enpara.com",
-        "papara.com",
-        "paypal.com",
-        "stripe.com/dashboard",
-        "/login",
-        "/signin",
-        "/sign-in",
-        "/auth",
-        "/oauth",
-        "/sso",
-        "/password",
-        "/sifre",
-        "/2fa",
-        "/mfa",
-        "/checkout",
-        "login.",
-        "signin.",
-        "auth.",
-    ];
-    SENSITIVE_PATTERNS.iter().any(|p| lower.contains(p))
 }
 
 unsafe extern "system" fn enum_monitors_proc(
@@ -518,23 +360,6 @@ fn load_local_addons_script(base: &Path) -> String {
             ));
         } else if ext == "js" {
             out.push_str(&format!("\n;(function(){{try{{\n{content}\n}}catch(e){{}}}})();\n"));
-        }
-    }
-    out
-}
-
-fn url_encode_query(raw: &str) -> String {
-    let mut out = String::with_capacity(raw.len() * 2);
-    for b in raw.trim().bytes() {
-        match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
-                out.push(b as char);
-            }
-            b' ' => out.push_str("%20"),
-            c if !c.is_ascii_control() => {
-                out.push_str(&format!("%{:02X}", c));
-            }
-            _ => {}
         }
     }
     out
@@ -2622,36 +2447,6 @@ fn send_import_status(state_rc: &Rc<RefCell<AppState>>, ok: bool, msg: &str) {
     exec_ui_js(state_rc, &js);
 }
 
-fn collect_bookmarks_from_json(val: &serde_json::Value, out: &mut Vec<(String, String)>, limit: usize) {
-    if out.len() >= limit {
-        return;
-    }
-    if let Some(obj) = val.as_object() {
-        let typ = obj.get("type").and_then(|v| v.as_str()).unwrap_or("");
-        if typ == "url" {
-            let name = obj.get("name").and_then(|v| v.as_str()).unwrap_or("").trim();
-            let url = obj.get("url").and_then(|v| v.as_str()).unwrap_or("").trim();
-            if let Some(clean_url) = sanitize_http_url(url) {
-                let label = if name.is_empty() {
-                    clean_url.chars().take(24).collect::<String>()
-                } else {
-                    name.chars().take(28).collect::<String>()
-                };
-                out.push((label, clean_url));
-            }
-            return;
-        }
-        if let Some(children) = obj.get("children").and_then(|v| v.as_array()) {
-            for ch in children {
-                if out.len() >= limit {
-                    break;
-                }
-                collect_bookmarks_from_json(ch, out, limit);
-            }
-        }
-    }
-}
-
 fn import_browser_bookmarks_cmd(state_rc: &Rc<RefCell<AppState>>, browser: &str) {
     let local_app_data = match std::env::var("LOCALAPPDATA") {
         Ok(v) if !v.trim().is_empty() => PathBuf::from(v),
@@ -2741,91 +2536,6 @@ fn import_browser_bookmarks_cmd(state_rc: &Rc<RefCell<AppState>>, browser: &str)
     } else {
         send_import_status(state_rc, true, &format!("{label} yer imleriniz zaten Velox içinde kayıtlı."));
     }
-}
-
-struct ImportedCookie {
-    name: String,
-    value: String,
-    domain: String,
-    path: String,
-    secure: bool,
-    http_only: bool,
-    expires: Option<f64>,
-}
-
-fn parse_cookies_payload(raw: &str) -> Vec<ImportedCookie> {
-    let trimmed = raw.trim();
-    let mut out = Vec::new();
-    if trimmed.is_empty() {
-        return out;
-    }
-    if trimmed.starts_with('[') || trimmed.starts_with('{') {
-        if let Ok(val) = serde_json::from_str::<serde_json::Value>(trimmed) {
-            let arr = if let Some(a) = val.as_array() {
-                Some(a.clone())
-            } else {
-                val.get("cookies").and_then(|v| v.as_array()).cloned()
-            };
-            if let Some(items) = arr {
-                for item in items {
-                    let name = item.get("name").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
-                    let value = item.get("value").and_then(|v| v.as_str()).unwrap_or("").to_string();
-                    let domain = item.get("domain").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
-                    let path = item.get("path").and_then(|v| v.as_str()).unwrap_or("/").trim().to_string();
-                    let secure = item.get("secure").and_then(|v| v.as_bool()).unwrap_or(false);
-                    let http_only = item.get("httpOnly").or_else(|| item.get("http_only")).and_then(|v| v.as_bool()).unwrap_or(false);
-                    let expires = item.get("expirationDate").or_else(|| item.get("expires")).and_then(|v| v.as_f64());
-                    if !name.is_empty() && !domain.is_empty() {
-                        out.push(ImportedCookie {
-                            name,
-                            value,
-                            domain,
-                            path: if path.is_empty() { "/".to_string() } else { path },
-                            secure,
-                            http_only,
-                            expires,
-                        });
-                    }
-                    if out.len() >= 500 {
-                        break;
-                    }
-                }
-                return out;
-            }
-        }
-    }
-
-    for line in trimmed.lines() {
-        let l = line.trim();
-        if l.is_empty() || l.starts_with('#') {
-            continue;
-        }
-        let cols: Vec<&str> = l.split('\t').collect();
-        if cols.len() < 7 {
-            continue;
-        }
-        let domain = cols[0].trim().to_string();
-        let path = cols[2].trim().to_string();
-        let secure = cols[3].trim().eq_ignore_ascii_case("TRUE");
-        let expires = cols[4].trim().parse::<f64>().ok().filter(|v| *v > 0.0);
-        let name = cols[5].trim().to_string();
-        let value = cols[6].to_string();
-        if !name.is_empty() && !domain.is_empty() {
-            out.push(ImportedCookie {
-                name,
-                value,
-                domain,
-                path: if path.is_empty() { "/".to_string() } else { path },
-                secure,
-                http_only: false,
-                expires,
-            });
-        }
-        if out.len() >= 500 {
-            break;
-        }
-    }
-    out
 }
 
 fn import_cookies_data_cmd(state_rc: &Rc<RefCell<AppState>>, raw: &str) {
@@ -3264,28 +2974,4 @@ fn push_ui_state(state_rc: &Rc<RefCell<AppState>>) {
     if let Some(wv) = &st.ui_ai_wv {
         unsafe { let _ = wv.ExecuteScript(&js, None); }
     }
-}
-
-fn encode_base64(input: &[u8]) -> String {
-    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut out = String::with_capacity(((input.len() + 2) / 3) * 4);
-    for chunk in input.chunks(3) {
-        let b0 = chunk[0] as u32;
-        let b1 = if chunk.len() > 1 { chunk[1] as u32 } else { 0 };
-        let b2 = if chunk.len() > 2 { chunk[2] as u32 } else { 0 };
-        let triple = (b0 << 16) | (b1 << 8) | b2;
-        out.push(TABLE[((triple >> 18) & 0x3f) as usize] as char);
-        out.push(TABLE[((triple >> 12) & 0x3f) as usize] as char);
-        if chunk.len() > 1 {
-            out.push(TABLE[((triple >> 6) & 0x3f) as usize] as char);
-        } else {
-            out.push('=');
-        }
-        if chunk.len() > 2 {
-            out.push(TABLE[(triple & 0x3f) as usize] as char);
-        } else {
-            out.push('=');
-        }
-    }
-    out
 }

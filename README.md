@@ -1,76 +1,71 @@
-# Velox (v2.6)
+# Velox (`v2.0.0`)
 
-> **Lightweight, Atelier-crafted Windows WebView2 browser & 4-in-1 local suite built with Rust.**  
-> *Saf Rust çekirdekli, arka plan sekmelerini donduran, Velox Drop Wi-Fi/Android köprülü ve sıfır telemetri toplayan açık kaynaklı Windows masaüstü tarayıcısı.*
+[English](README.md) · [Türkçe](README.tr.md)
+
+> **Lightweight, Atelier-crafted Windows WebView2 browser & 4-in-1 local suite built in pure Rust.**  
+> *Zero telemetry, automatic background tab suspension (`TrySuspend`), local Wi-Fi/Android bridge (`Velox Drop`), and native Windows security.*
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![GitHub](https://img.shields.io/badge/GitHub-selimoffline%2Fvelox-181717?logo=github)](https://github.com/selimoffline/velox)
 [![Build & Release](https://github.com/selimoffline/velox/actions/workflows/release.yml/badge.svg)](https://github.com/selimoffline/velox/actions/workflows/release.yml)
 
-- **Resmi Web Sitesi:** [selimoffline.github.io/velox](https://selimoffline.github.io/velox/)
-- **Komple 4'ü 1 Arada Paket (`Velox-Suite.exe` · 2.93 MB):** [Velox-Suite.exe](Velox-Suite.exe) (Velox Tarayıcı + GigaLoad Pro + Velox Drop Wi-Fi & Android APK + Chrome/Edge Web Eklentisi tek pakette)
-- **Tekli Tarayıcı (`Velox.exe` · 1.93 MB / 1.979,5 KB):** [Velox.exe](Velox.exe)
-- **Depo & Sürümler:** [github.com/selimoffline/velox/releases](https://github.com/selimoffline/velox/releases)
-- **Geliştirici:** [selimoffline](https://github.com/selimoffline)
+- **Official Website:** [velox-9ml.pages.dev](https://velox-9ml.pages.dev/) · [selimoffline.github.io/velox](https://selimoffline.github.io/velox/)
+- **4-in-1 Suite Launcher (`Velox-Suite.exe` · 1.02 MB):** [Download Latest Release](https://github.com/selimoffline/velox/releases/latest/download/Velox-Suite.exe) *(Velox Browser + GigaLoad Pro + Velox Drop Wi-Fi & Android APK + Chromium Extension)*
+- **Standalone Browser (`Velox.exe` · 2.26 MB):** [Download Latest Release](https://github.com/selimoffline/velox/releases/latest/download/Velox.exe)
+- **All Releases:** [github.com/selimoffline/velox/releases](https://github.com/selimoffline/velox/releases)
+- **Maintainer:** [selimoffline](https://github.com/selimoffline)
 
-## Özellikler / Features
-- **Saf Rust + Microsoft Edge WebView2 (`~1.93 MB`):** Gömülü ağır tarayıcı motoru taşımaz; düşük RAM kullanımı ve anında açılış.
-- **4'lü Velox Suite Ekosistemi:** `Velox.exe` + 16 parçalı `GigaLoad Pro` (`127.0.0.1:47890`) + yerel Wi-Fi `Velox Drop` (`0.0.0.0:47777` / `UDP 47778` + `VeloxDrop.apk`) + [`extensions/velox-assistant`](extensions/velox-assistant) Web Eklentisi.
-- **Basit vs. Gelişmiş Mod:** İlk kurulumda veya ayarlardan tek tıkla yalnızca saf Rust + 3 temel Suite eklentisi (**Basit Mod**) ya da tüm stüdyo ve komuta araçları (**Gelişmiş Mod**).
-- **7 Adımlı Açılış & 8'li Özellik Vitrini:** Tarayıcı veri aktarımı, tema/renk seçimi, arama motoru, reklam kalkanı, uygulama paketleri ve 8 maddelik interaktif özellik vitrini.
-- **Sabit Siteler + Normal Sekme Çubuğu:** KICK, YouTube gibi favori siteler sabit kalırken arama çubuğundan açılan sayfalar kapatılabilir normal sekmeler olarak açılır; sayfa yakınlaştırma düzeyi sıfırlanmaz, kalıcı korunur.
-- **Yayıncı Kalkanı & Sinema+:** Google/mail/şifre alanlarında Windows ekran yakalama koruması (`WDA_EXCLUDEFROMCAPTURE`), YouTube Sinema+, Shorts/yorum gizleme, hız kilidi, `Split` İkiye Bölme, `PiP` Mini Pencere ve `Sadece Ses` modu.
-- **Atelier Tema & Çift Mod + `Ctrl+K` Komut Paleti:** Siyah/Beyaz tema geçişi, Material You / Glass / OLED stilleri, Uiverse bileşenleri, `Ctrl+K` komut paleti, Glance önizleme ve Topluluk Vitrini.
-- **Yerel BYOK AI Asistanı, DeepL & Bitwarden Kasası:** Gemini, OpenAI, Claude veya Ollama ile sayfa özetleme/analiz; **DeepL API Free (ayda 500.000 karakter ücretsiz BYOK)** veya anahtarsız **DeepL Web** ile çeviri; **Bitwarden / Vaultwarden** web kasası ve yerel `bw serve` (`127.0.0.1:8087`) üzerinden sıfır şifre saklamalı otomatik doldurma + CSPRNG parola üretici.
-- **Arka Plan Sekme Dondurma (`TrySuspend`) & %100 Gizlilik:** Gizli sekmeler %0 CPU tüketir. Sıfır telemetri, sıfır sunucu; tüm veriler yalnızca yerel `ProfilVerisi/` ve `ayarlar.json` içinde tutulur ([PRIVACY.md](PRIVACY.md)).
+## Key Features
+- **Pure Rust + Microsoft Edge WebView2 (`~2.26 MB`):** No bundled 150 MB browser engine; instant startup and minimal RAM footprint.
+- **4-in-1 Velox Suite Ecosystem:** `Velox.exe` + 16-part `GigaLoad Pro` (`127.0.0.1:47890`) + local Wi-Fi `Velox Drop` (`0.0.0.0:47777` / `UDP 47778` + `VeloxDrop.apk`) + [`extensions/velox-assistant`](extensions/velox-assistant) Web Extension.
+- **Simple vs. Pro Mode:** Choose between a minimal Rust browser + 3 core addons (**Simple Mode**) or the full studio & command suite (**Pro Mode**) during onboarding or in Settings.
+- **7-Step Onboarding & 8-Card Feature Showcase:** Browser data import, theme/accent picker, search engine, ad shield, app bundles, and an interactive feature showcase.
+- **Pinned Apps + Standard Tab Bar:** Keep favorite apps like Kick and YouTube pinned while opening search bar queries as closable standard tabs with persistent page zoom.
+- **Streamer Shield & Cinema+:** Automatic Windows capture protection (`WDA_EXCLUDEFROMCAPTURE`) on sensitive/auth/mail pages, YouTube Cinema+, Shorts/comment hiding, playback speed lock, `Split` view, `PiP`, and `Audio Only` mode.
+- **Atelier Themes & `Ctrl+K` Command Palette:** Light/Dark themes, Material You / Glass / OLED styles, `Ctrl+K` command palette, Glance preview, and Community Showcase.
+- **Local BYOK AI Assistant, DeepL & Bitwarden Vault:** Summarize and analyze pages via Gemini, OpenAI, Claude, or Ollama; translate via **DeepL API Free (500k chars/mo BYOK)** or keyless **DeepL Web**; connect **Bitwarden / Vaultwarden** web vault or local `bw serve` (`127.0.0.1:8087`) with zero password storage + CSPRNG password generator.
+- **Background Tab Suspension (`TrySuspend`) & 100% Privacy:** Hidden tabs consume 0% CPU. Zero telemetry, zero external servers; all data stays in local `ProfilVerisi/` and `ayarlar.json` ([PRIVACY.md](PRIVACY.md)).
 
-> **Yasal Not:** Platformların Hizmet Şartları (ToS), Velox Drop yerel ağ kullanımı ve ek medya düzenlemeleri kullanıcı sorumluluğundadır ([DISCLAIMER.md](DISCLAIMER.md)).
+> **Legal Note:** Platform Terms of Service, local network usage of Velox Drop, and optional media processing remain the user's responsibility ([DISCLAIMER.md](DISCLAIMER.md)).
 
-## Chrome / Edge'den Hızlı Geçiş (Tek Giriş & Veri Aktarma)
-Velox, antivirüslerin zararlı yazılım olarak algılayabileceği şifre/veritabanı kırma yöntemlerini **kesinlikle kullanmaz**; bunun yerine Ayarlar → **Tarayıcıdan Aktar** sekmesinde 3 güvenli seçenek sunar:
-1. **Tek Google Girişi = Tüm Servisler:** Velox'taki tüm sekmeler aynı yerel `ProfilVerisi/` oturumunu paylaşır. Google'a **bir kez** giriş yaptığınızda YouTube, Gmail, Drive, Docs ve Gemini aynı anda açılır.
-2. **1 Tıkla Yer İmleri Aktarma:** Chrome, Edge veya Brave yer imi çubuğunuzdaki bağlantıları tek tıkla Velox sekmelerine sabitler.
-3. **Çerez Dosyasından Oturum Taşıma (`.json` / `.txt`):** Diğer tarayıcınızdan *Cookie-Editor* (JSON) veya Netscape `cookies.txt` olarak dışa aktardığınız çerezleri seçtiğinizde resmi **WebView2 CookieManager** üzerinden ortak profile eklenir; sekmeyi yenilemeniz yeterlidir.
+## Quick Migration from Chrome / Edge
+Velox **never** attempts to decrypt or crack third-party browser password/cookie databases. Instead, Settings → **Import from Browser** offers 3 safe options:
+1. **Single Google Sign-In:** All tabs share one local `ProfilVerisi/` session—sign in once and YouTube, Gmail, Drive, Docs, and Gemini work together.
+2. **1-Click Bookmark Import:** Pins your Chrome, Edge, or Brave bookmark bar links directly into Velox tabs.
+3. **Cookie File Import (`.json` / `.txt`):** Import exported *Cookie-Editor* (JSON) or Netscape `cookies.txt` files through the official **WebView2 CookieManager**.
 
-## Neden ~1.93 MB? & Doğrulanabilir Güvenlik
+## Reproducible Builds & SHA-256 Verification
+Official releases are built cleanly from open-source code via [`.github/workflows/release.yml`](.github/workflows/release.yml) with `cargo test` and `cargo clippy` checks:
+- **`Velox.exe` (`2,374,038` bytes / `2.26 MB`) SHA-256:** `AB9677544A504FCDFB7C01E1EB66A6455D341D7C933F834D20C7ACBD9ACA61AC` ([VirusTotal Report](https://www.virustotal.com/gui/file/ab9677544a504fcdfb7c01e1eb66a6455d341d7c933f834d20c7acbd9aca61ac))
+- **`Velox-Suite.exe` (`1,068,649` bytes / `1.02 MB`) SHA-256:** `6D1A42A6738AD06F3EFF21E4A1FE0A13DCA03033BB8812CB79BA6499F16BC459`
+- **Verify in PowerShell:**
+  ```powershell
+  Get-FileHash .\Velox.exe -Algorithm SHA256
+  Get-FileHash .\Velox-Suite.exe -Algorithm SHA256
+  ```
 
-1. **Neden ~1.93 MB (`1.979,5 KB`)?**  
-   *Electron gibi 150 MB'lık ikinci bir tarayıcı taşımaz; saf Rust + Windows'un yerleşik resmi WebView2 motorunu kullanır.* Bu yüzden dosya boyutu küçüktür ve kaynak kodu %100 açıktır.
-2. **GitHub Actions Otomatik Derleme & SHA-256 Doğrulama:**  
-   Resmî `Velox.exe` sürümleri geliştirici bilgisayarından değil, doğrudan GitHub'ın kendi `windows-latest` sunucularında [`.github/workflows/release.yml`](.github/workflows/release.yml) üzerinden açık kaynak koddan otomatik derlenir ve `Velox.exe.sha256` doğrulama dosyasıyla yayınlanır.
-   - **Güncel `Velox.exe` SHA-256 (`2.04 MB` / `2.089 KB`):** `7BB478E86B655314D2177D74D47D995FCD83C73BBEF8AC1B353586B8004EF810`
-   - **Güncel `Velox-Suite.exe` SHA-256 (`3.04 MB` / `3.111 KB`):** `F008111E26B8A7713440A96168A15F0DF11707B99AC520A6801E95D8EF378013`
-   - **PowerShell Bütünlük Kontrolü:** `Get-FileHash .\Velox.exe -Algorithm SHA256` ve `Get-FileHash .\Velox-Suite.exe -Algorithm SHA256`
-   - **VirusTotal Raporu:** Final sürüm yayınlandığında eklenecektir.
-3. **1 Komutla Kendi `.exe`'ni Derle (~10 sn):**  
-   İsteyen herkes `cd rust_v2` && `cargo build --release` komutuyla saniyeler içinde kendi `Velox.exe` dosyasını sıfırdan üretebilir.
-
-## Kaynak Koddan Derleme / Build from Source
-Gereksinimler: [Rust](https://rustup.rs/) (MSVC / GNU toolchain) ve Windows 10/11 (WebView2 Runtime). Android APK için Android SDK (`android_drop\build_apk.ps1`).
+## Build from Source
+Requirements: [Rust](https://rustup.rs/) (MSVC or GNU toolchain) and Windows 10/11 (WebView2 Runtime). Optional Android APK requires Android SDK (`android_drop\build_apk.ps1`).
 
 ```powershell
-# 1. Velox Tarayıcı
+# 1. Velox Browser + Unit Tests
 cd rust_v2
+cargo test
 cargo build --release
 
-# 2. 4'ü 1 Arada Suite Başlatıcı
+# 2. 4-in-1 Suite Launcher
 cd ..\suite_launcher
+cargo test
 cargo build --release
 
-# 3. Velox Drop Android APK (İsteğe bağlı)
+# 3. Velox Drop Android APK (Optional)
 cd ..\android_drop
 .\build_apk.ps1
 ```
 
-Derlenen dosyalar `rust_v2\target\release\velox.exe` ve `suite_launcher\target\release\velox_suite.exe` olarak oluşur.
-
-## Altyapı, Açık Kaynak Teşekkürleri & İlham
-- **Çalışma Zamanı & Çekirdek:** [Microsoft Edge WebView2](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) (Chromium/Blink motoru), **Rust** ve açık kaynak paketler (`windows`, `windows-core`, `webview2-com`, `serde`, `serde_json`).
-- **Ekosistem & Köprü:** **Node.js**, **aria2**, **yt-dlp** (GigaLoad Pro `127.0.0.1:47890`), **Android SDK** (`VeloxDrop.apk`) ve **Chromium Manifest V3** eklenti standardı.
-- **Tasarım İlhamı & Bağımsızlık:** Arayüz ve UX ergonomi fikirlerinde **Zen Browser, Arc, Google Chrome, Microsoft Edge, Brave, Material Design 3, Linear, Raycast, macOS** yaklaşımları ile **MIT/açık lisanslı Uiverse** CSS bileşen uyarlamalarından ilham alınmıştır. Velox sıfırdan yazılmış bağımsız bir Apache-2.0 projesidir; adı geçen hiçbir markanın kaynak kodu veya tescilli logosu kopyalanmamıştır ve resmi bağ/onay bulunmamaktadır.
-
-## Hukuki Bilgiler & Gizlilik / Legal & Privacy
-- Lisans: [Apache License 2.0](LICENSE)
-- Gizlilik & KVKK: [PRIVACY.md](PRIVACY.md)
-- Hukuki Uyarı & Sorumluluk Reddi: [DISCLAIMER.md](DISCLAIMER.md)
-- Güvenlik: [SECURITY.md](SECURITY.md)
+## Contributing & Legal
+- Contributing Guide: [CONTRIBUTING.md](CONTRIBUTING.md)
+- License: [Apache License 2.0](LICENSE)
+- Privacy & KVKK: [PRIVACY.md](PRIVACY.md)
+- Disclaimer: [DISCLAIMER.md](DISCLAIMER.md)
+- Security Policy: [SECURITY.md](SECURITY.md)

@@ -1,9 +1,23 @@
 $ErrorActionPreference = "Stop"
 
 $Root = $PSScriptRoot
-$Sdk = "$env:LOCALAPPDATA\Android\Sdk"
-$PlatformJar = "$Sdk\platforms\android-35\android.jar"
-$BuildTools = "$Sdk\build-tools\35.0.0"
+$Sdk = if ($env:ANDROID_HOME -and (Test-Path $env:ANDROID_HOME)) {
+    $env:ANDROID_HOME
+} elseif ($env:ANDROID_SDK_ROOT -and (Test-Path $env:ANDROID_SDK_ROOT)) {
+    $env:ANDROID_SDK_ROOT
+} else {
+    "$env:LOCALAPPDATA\Android\Sdk"
+}
+$PlatformJar = if (Test-Path "$Sdk\platforms\android-35\android.jar") {
+    "$Sdk\platforms\android-35\android.jar"
+} else {
+    Get-ChildItem "$Sdk\platforms" -Directory -ErrorAction SilentlyContinue | Sort-Object Name -Descending | ForEach-Object { Join-Path $_.FullName "android.jar" } | Where-Object { Test-Path $_ } | Select-Object -First 1
+}
+$BuildTools = if (Test-Path "$Sdk\build-tools\35.0.0") {
+    "$Sdk\build-tools\35.0.0"
+} else {
+    Get-ChildItem "$Sdk\build-tools" -Directory -ErrorAction SilentlyContinue | Sort-Object Name -Descending | Select-Object -First 1 -ExpandProperty FullName
+}
 
 $Aapt2 = "$BuildTools\aapt2.exe"
 $D8 = "$BuildTools\d8.bat"

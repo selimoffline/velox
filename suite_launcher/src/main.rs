@@ -136,3 +136,16 @@ fn main() {
             .spawn();
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn embedded_suite_assets_are_non_empty() {
+        assert!(!GIGA_SERVER_JS.is_empty());
+        assert!(!DROP_SERVER_JS.is_empty());
+        assert!(!EXT_MANIFEST.is_empty());
+        assert!(!DROP_PUB_APK.is_empty());
+    }
+}
